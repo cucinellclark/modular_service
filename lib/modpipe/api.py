@@ -21,6 +21,9 @@ Endpoints (JSON):
   GET  /api/databases?type=<type>     registry entries usable for a database parameter
   POST /api/instantiate   {template, inputs, template_params}           -> {ok, errors, warnings, pipeline, resources}
   POST /api/validate      {pipeline}                                     -> same
+  POST /api/services/check   {service}                          -> {ok, errors, warnings, issues, form}  (form: default if none)
+  POST /api/services         {service, folder?, base_version?}  (auth) save a new version  -> {ok, path, version, service}
+  POST /api/services/restore {path, version, base_version}      (auth) an old version as the new current one
   POST /api/submit        {pipeline | template+inputs+template_params, output_path, output_file}  (auth) -> {job}
   GET  /api/jobs                      (auth) this user's jobs with their state
   GET  /api/jobs/<id>                 (auth, GoWe) one run: state, per-step state/timing/outputs, the pipeline
@@ -39,7 +42,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, gowe_backend
+from . import auth, gowe_backend, services
 from .pipeline import Validator, auto_convert
 from .registry import DatabaseRegistry, ModuleRegistry
 from .templates import TemplateError, instantiate
@@ -50,6 +53,7 @@ STATE_DIR = os.environ.get("MODPIPE_UI_STATE", os.path.expanduser("~/.modpipe-ui
 _lock = threading.Lock()
 JOB_ID = re.compile(r"^[a-f0-9]{12}$")
 CONFIG = {"backend": "slurm", "gowe_server": None}      # set by serve()
+WORKSPACE = services.Workspace                          # (token) -> workspace client; tests swap in a fake
 
 
 class ApiError(Exception):
@@ -490,6 +494,21 @@ def make_handler(cat, origins):
                     if not isinstance(b.get("pipeline"), dict):
                         raise ApiError(400, "body must be {pipeline: {...}}")
                     return self._send(200, cat.check(b["pipeline"]))
+                if method == "POST" and path == "/api/services/check":
+                    b = self._body()
+                    svc = dict(b.get("service") or {}) if isinstance(b.get("service"), dict) else None
+                    if svc is None:
+                        raise ApiError(400, "body must be {service: {...}}")
+                    if isinstance(svc.get("pipeline"), dict) and svc.get("form") is None:
+                        svc["form"] = services.default_form(cat, svc["pipeline"])
+                    return self._send(200, {**services.check(cat, svc), "form": svc.get("form")})
+                if method == "POST" and path in ("/api/services", "/api/services/restore"):
+                    tok, user = self._auth()
+                    fn = services.save if path == "/api/services" else services.restore
+                    try:
+                        return self._send(200, fn(cat, WORKSPACE(tok), self._body(), user))
+                    except services.ServiceError as e:
+                        raise ApiError(e.status, e.msg, e.extra)
                 if method == "POST" and path == "/api/submit":
                     tok, user = self._auth()
                     return self._send(200, {"job": submit(cat, self._body(), tok, user)})
