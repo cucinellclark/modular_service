@@ -35,7 +35,7 @@
 - Test UI: a **Dojo page in BV-BRC-Web** (like the production service forms), on the development branch
   `modular-pipeline-ui`. It talks to the prototype **modpipe API** (`bin/modpipe serve`) because the app isn't
   registered with the app service. On dev-5 the API is reached as `https://dev-5.bv-brc.org`, an nginx/Cloudflare
-  proxy that forwards plain HTTP to `ash:12005`.
+  proxy that forwards plain HTTP to `ash:12003`.
 - Graph editor (docs/GRAPH_EDITOR_PLAN.md):
   - a custom HTML/SVG canvas, not Cytoscape;
   - a **mode on the same page** as the form;
@@ -66,6 +66,13 @@
   ash.
 - `ModularPipeline` (whole pipeline in one job) stays.
 
+## Decided (2026-11-20, Create a Service)
+- The workbench becomes **Create a Service** (chat + builder, no job submission); saved services get generated forms
+  in a **My Services** menu section; services are versioned workspace folders. All decisions, the build order and the
+  open points are in [CREATE_A_SERVICE_PLAN.md](CREATE_A_SERVICE_PLAN.md); the Copilot side is in
+  [COPILOT_SERVICE_BUILDER_HANDOFF.md](COPILOT_SERVICE_BUILDER_HANDOFF.md).
+- This makes **token verification in the modpipe API** (below) a prerequisite, not an option.
+
 ## Open: the user's decision
 - **Verify tokens in the modpipe API** (offered 2026-11-03; no answer yet). The API trusts the token's `un=` field.
   Behind dev-5 it is internet-reachable, so a forged token could queue jobs (they fail at staging) and list
@@ -79,6 +86,7 @@
   The prototype API and its direct Slurm submission are then replaced by `AppService.start_app2`.
 
 ## Follow-ups (for us, no decision needed)
+- **Gemini code review (2026-11-29)**: see [GEMINI_REVIEW.md](GEMINI_REVIEW.md) for concrete security gaps (token cleanup on Slurm failures, `lint_shell_safety` skipping patterned strings, negative `Content-Length`), functional bugs (`sars2_consensus.json` / `multiqc` GoWe compile failure on heterogeneous list ports, singular `wsid` rejected by `compile.py` for service modules, staging filename collisions in `materialize.py`/`AppCommon.pm`, unchecked decompression prelude failures, etc.), and operational follow-ups.
 - **Indexing mechanism** (deferred with RASTtk): find how Genome Annotation loads a GTO into Solr (its
   `skip_indexing` / `indexing_url` params; `genomeObj2solr.pl` / `complete-load.pl` in app_service).
 - **RASTtk in-process wrapper** (deferred): `rast-*` CLIs default to the remote annotation service; modules

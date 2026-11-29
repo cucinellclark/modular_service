@@ -14,7 +14,7 @@ pipeline: **Template form**, **Graph editor** and **JSON**.
 | `public/js/p3/widget/modpipe/SourceEditor.js`, `ParamEditor.js` | input-source and parameter widgets shared by form and editor |
 | `public/js/p3/widget/modpipe/modpipe.css` | editor styles (loaded by the editor itself) |
 | `tests/modpipe/model_test.js` | Node tests for the model (run by `tests/unit/test_compat_parity.py`) |
-| `app.js`, `p3-web.conf.sample` | config `modularPipelineServiceURL` (default `http://localhost:8765`) |
+| `app.js`, `p3-web.conf.sample` | config `modularPipelineServiceURL` (default `http://ash.cels.anl.gov:12003`, the dev API on ash) |
 | `views/bv-brc-header.ejs` | Services menu > Prototype > Modular Pipeline |
 
 Because the ModularPipeline app is not registered with the production app service, the form talks to a
@@ -83,17 +83,17 @@ template with an optional step and exposed options; the blank pipeline.
 2. If the browser is on another machine, either tunnel the port (`ssh -L 8765:localhost:8765 <cluster host>`)
    or serve on the network over HTTPS so the token isn't sent in the clear:
    ```bash
-   bin/modpipe serve --host 0.0.0.0 --port 12005 --self-signed
+   bin/modpipe serve --host 0.0.0.0 --port 12003 --self-signed
    ```
    `--self-signed` creates a certificate for this host once (`~/.modpipe-ui/tls/`, key mode 600). Open
-   `https://<host>:12005/api/health` in the browser once and accept the warning; after that the form's calls work.
+   `https://<host>:12003/api/health` in the browser once and accept the warning; after that the form's calls work.
    A website served over https (e.g. https://dev-5.bv-brc.org) can only call an https API. With a real certificate use `--tls-cert cert.pem --tls-key key.pem` instead. Set
-   `modularPipelineServiceURL` to `https://<host>:12005`.
+   `modularPipelineServiceURL` to `https://<host>:12003`.
 3. Run BV-BRC-Web from the `modular-pipeline-ui` branch with your `p3-web.conf` (add
    `"modularPipelineServiceURL": "http://localhost:8765"` if you need a different URL). Run it **unbuilt**
    (development mode): the new widgets aren't in the built release layers.
    **dev-5 setup:** `https://dev-5.bv-brc.org` is an nginx/Cloudflare proxy that forwards plain HTTP to
-   `ash:12005`. Run `bin/modpipe serve --host 0.0.0.0 --port 12005` (no TLS; the proxy terminates HTTPS) and set
+   `ash:12003`. Run `bin/modpipe serve --host 0.0.0.0 --port 12003` (no TLS; the proxy terminates HTTPS) and set
    `modularPipelineServiceURL` to `https://dev-5.bv-brc.org`.
 4. Sign in, open **Services > Prototype > Modular Pipeline** (`/app/ModularPipeline`).
 

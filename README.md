@@ -55,6 +55,7 @@ docs/
   GRAPH_EDITOR_PLAN.md         design of the graphical pipeline editor
   ADDING_A_MODULE.md           how to add a new tool module
   OPEN_QUESTIONS.md            decisions still needed
+  GEMINI_REVIEW.md             independent code & architecture review (2026-11-29): security gaps, bugs, follow-ups
   PREPROCESSING.md             one-time/recurring harvesting of tool metadata
   TEST_DATA.md                 test fixture sources (nf-core, BV-BRC QA, genome IDs) and tiers
 types/
@@ -127,7 +128,7 @@ bin/modpipe compatible --from spades.contigs       # what can consume this outpu
 python3 -m unittest discover -s tests/unit -p 'test_*.py'   # incl. API and browser-parity tests (needs node)
 
 # prototype UI API (docs/UI.md); on ash for dev-5:
-bin/modpipe serve --host 0.0.0.0 --port 12005
+bin/modpipe serve --host 0.0.0.0 --port 12003
 
 # execute (inside the container; tools come from the image)
 sbatch tests/e2e/run_pipeline.sbatch tests/pipelines/wgs_portiera.json
