@@ -11,9 +11,11 @@ import urllib.request
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "lib"))
+sys.path.insert(0, os.path.dirname(__file__))
+import signed_tokens  # noqa: E402
 
-TOKEN_A = "un=alice@patricbrc.org|tokenid=x|expiry=9999999999|sig=abc"
-TOKEN_B = "un=bob@patricbrc.org|tokenid=y|expiry=9999999999|sig=def"
+TOKEN_A = signed_tokens.token("alice@patricbrc.org")
+TOKEN_B = signed_tokens.token("bob@patricbrc.org")
 
 
 class ApiTests(unittest.TestCase):
@@ -119,6 +121,25 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(jobs, [])
         st, r, _ = self.call("GET", f"/api/jobs/{jid}/log", token=TOKEN_B)
         self.assertEqual(st, 404)
+
+    def test_forged_token_rejected(self):
+        forged = TOKEN_B.replace("un=bob", "un=alice")             # bob's signature, alice's name
+        st, r, _ = self.call("GET", "/api/jobs", token=forged)
+        self.assertEqual(st, 401)
+        self.assertIn("did not verify", r["error"])
+        st, r, _ = self.call("GET", "/api/jobs", token="un=alice@patricbrc.org|tokenid=x|sig=abc")
+        self.assertEqual(st, 401)
+
+    def test_bad_content_length(self):
+        import http.client
+        for n in ("-1", "abc"):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            c.putrequest("POST", "/api/validate")
+            c.putheader("Content-Length", n)
+            c.endheaders()
+            r = c.getresponse()
+            self.assertEqual(r.status, 400, n)
+            c.close()
 
     def test_catalog_for_graph_editor(self):
         st, cat, _ = self.call("GET", "/api/catalog")

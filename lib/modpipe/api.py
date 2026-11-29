@@ -26,7 +26,7 @@ Endpoints (JSON):
   GET  /api/jobs/<id>                 (auth, GoWe) one run: state, per-step state/timing/outputs, the pipeline
   POST /api/jobs/<id>/cancel          (auth, GoWe) cancel the run
   GET  /api/jobs/<id>/log[?step=<id>] (auth) tail of the job log (GoWe: per step)
-Prototype limits: the token is trusted as given (the workspace and data API enforce access); no rate limiting.
+Tokens are verified against the BV-BRC signer's public key (lib/modpipe/auth.py). Prototype limits: no rate limiting.
 """
 import datetime
 import hashlib
@@ -39,7 +39,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import gowe_backend
+from . import auth, gowe_backend
 from .pipeline import Validator, auto_convert
 from .registry import DatabaseRegistry, ModuleRegistry
 from .templates import TemplateError, instantiate
@@ -48,7 +48,6 @@ from .util import read_json, read_yaml, repo_path
 
 STATE_DIR = os.environ.get("MODPIPE_UI_STATE", os.path.expanduser("~/.modpipe-ui"))
 _lock = threading.Lock()
-TOKEN_USER = re.compile(r"(?:^|\|)un=([^|]+)")
 JOB_ID = re.compile(r"^[a-f0-9]{12}$")
 CONFIG = {"backend": "slurm", "gowe_server": None}      # set by serve()
 
@@ -422,13 +421,20 @@ def make_handler(cat, origins):
             tok = (self.headers.get("Authorization") or "").strip()
             if tok.lower().startswith("oauth "):
                 tok = tok[6:]
-            m = TOKEN_USER.search(tok)
-            if not tok or not m:
-                raise ApiError(401, "sign in to BV-BRC first (no valid token)")
-            return tok, m.group(1)
+            if not tok:
+                raise ApiError(401, "sign in to BV-BRC first (no token)")
+            try:
+                return tok, auth.verify(tok)
+            except auth.AuthError as e:
+                raise ApiError(401, f"sign in to BV-BRC again ({e})")
 
         def _body(self):
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                raise ApiError(400, "bad Content-Length")
+            if n < 0:
+                raise ApiError(400, "bad Content-Length")
             if n > 5_000_000:
                 raise ApiError(413, "request too large")
             try:

@@ -71,12 +71,10 @@
   in a **My Services** menu section; services are versioned workspace folders. All decisions, the build order and the
   open points are in [CREATE_A_SERVICE_PLAN.md](CREATE_A_SERVICE_PLAN.md); the Copilot side is in
   [COPILOT_SERVICE_BUILDER_HANDOFF.md](COPILOT_SERVICE_BUILDER_HANDOFF.md).
-- This makes **token verification in the modpipe API** (below) a prerequisite, not an option.
+- This made **token verification in the modpipe API** a prerequisite. Done 2026-11-29 (`lib/modpipe/auth.py`): every
+  authenticated route checks the token's RSA signature against the BV-BRC signer's public key, as P3TokenValidator does.
 
 ## Open: the user's decision
-- **Verify tokens in the modpipe API** (offered 2026-11-03; no answer yet). The API trusts the token's `un=` field.
-  Behind dev-5 it is internet-reachable, so a forged token could queue jobs (they fail at staging) and list
-  another user's jobs. The fix is to check each token with BV-BRC before use.
 
 ## Open: needs someone outside this project
 - **Undeclared app params**: ModularStep takes each port/parameter as a top-level key that the app spec doesn't
@@ -86,7 +84,7 @@
   The prototype API and its direct Slurm submission are then replaced by `AppService.start_app2`.
 
 ## Follow-ups (for us, no decision needed)
-- **Gemini code review (2026-11-29)**: see [GEMINI_REVIEW.md](GEMINI_REVIEW.md) for concrete security gaps (token cleanup on Slurm failures, `lint_shell_safety` skipping patterned strings, negative `Content-Length`), functional bugs (`sars2_consensus.json` / `multiqc` GoWe compile failure on heterogeneous list ports, singular `wsid` rejected by `compile.py` for service modules, staging filename collisions in `materialize.py`/`AppCommon.pm`, unchecked decompression prelude failures, etc.), and operational follow-ups.
+- **Gemini code review (2026-11-29)**: see [GEMINI_REVIEW.md](GEMINI_REVIEW.md) for concrete security gaps (token cleanup on Slurm failures, `lint_shell_safety` skipping patterned strings; unverified tokens and negative `Content-Length` fixed 2026-11-29), functional bugs (`sars2_consensus.json` / `multiqc` GoWe compile failure on heterogeneous list ports, singular `wsid` rejected by `compile.py` for service modules, staging filename collisions in `materialize.py`/`AppCommon.pm`, unchecked decompression prelude failures, etc.), and operational follow-ups.
 - **Indexing mechanism** (deferred with RASTtk): find how Genome Annotation loads a GTO into Solr (its
   `skip_indexing` / `indexing_url` params; `genomeObj2solr.pl` / `complete-load.pl` in app_service).
 - **RASTtk in-process wrapper** (deferred): `rast-*` CLIs default to the remote annotation service; modules

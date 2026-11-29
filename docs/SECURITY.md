@@ -42,5 +42,10 @@ values), the patterns, identifier and source-id rejection, and a real run whose 
 - **Validated before Slurm.** A submitted pipeline is fully validated (the same checks as above) before `sbatch` runs.
   `output_file` and `output_path` are pattern-checked. Template names are `[A-Za-z0-9_]+`, so paths can't be
   traversed.
-- **Not yet: token verification.** The user is taken from the token text, which is the open item in
-  OPEN_QUESTIONS. Tests: `tests/unit/test_api.py` (auth, isolation, token not on the sbatch line, CORS).
+- **Tokens are verified** (`lib/modpipe/auth.py`, after p3_auth's `P3TokenValidator.pm`): the RSA/SHA-1 signature
+  over the text before `|sig=` must verify against the public key served at the token's `SigningSubject`, which must
+  be one of the BV-BRC user services; expired tokens are refused. Keys are cached for a day and verified tokens until
+  they expire. The user name comes from the verified token only.
+- **Request size**: `Content-Length` must be a non-negative integer of at most 5 MB.
+- Tests: `tests/unit/test_auth.py` (signature, forged user, expiry, signer allowlist, OpenSSL fallback) and
+  `tests/unit/test_api.py` (auth, forged tokens, isolation, token not on the sbatch line, CORS, bad Content-Length).
