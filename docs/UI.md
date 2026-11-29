@@ -144,17 +144,21 @@ pair, and runs the editor's model tests (`tests/modpipe/model_test.js` in BV-BRC
 
 ## API
 `GET /api/health | /api/templates | /api/templates/<name> | /api/catalog | /api/source_options?type=&collection= |
-/api/modules | /api/databases?type=`, `POST /api/instantiate | /api/validate`,
-`POST /api/submit` (auth), `GET /api/jobs` (auth), `GET /api/jobs/<id>/log` (auth). See `lib/modpipe/api.py`;
-tests in `tests/unit/test_api.py`.
+/api/modules | /api/databases?type=`, `POST /api/instantiate | /api/validate | /api/services/check`,
+`POST /api/submit` (auth), `POST /api/services | /api/services/restore` (auth), `GET /api/jobs` (auth),
+`GET /api/jobs/<id>/log` (auth). See `lib/modpipe/api.py`; tests in `tests/unit/test_api.py`,
+`tests/unit/test_auth.py` and `tests/unit/test_services.py`.
+
+Services (docs/CREATE_A_SERVICE_PLAN.md): a saved service is a workspace folder (default
+`/<user>/home/services/<id>/`) with `service.json` and `versions/vNNNN.json`. `POST /api/services` takes
+`{service: {label, description, form, pipeline, id?, chat_session_id?}, folder?, base_version?}`; a save into a folder
+that already holds a service needs `base_version` = its current version (409 with `current_version` otherwise).
+In the workbench: the inspector's **Service form** tab (with nothing selected), **Save service** in the Build header,
+and **Your services** on the Pipelines view.
 
 Prototype limits:
-- **Tokens are not verified.** The user is read from the token's `un=` field. The workspace and data APIs still
-  enforce access, so a forged token can't read or write anyone's data. But it can submit jobs to our Slurm account
-  (they fail at staging) and list another user's jobs. Through dev-5 the API is reachable from the internet, so run
-  it only while testing. Verifying tokens with BV-BRC is the planned fix (OPEN_QUESTIONS). With the GoWe backend,
-  submissions, status and logs go to GoWe with the user's token, and GoWe verifies its signature (a forged token
-  gets 401); only this API's own job list (names, ids) still trusts `un=`.
+- **Tokens are verified** (`lib/modpipe/auth.py`): the signature must check out against the BV-BRC signer's key and
+  the token must not have expired; the user name comes from the verified token.
 - A user only sees their own jobs, and jobs run as the Unix user that runs `modpipe serve`.
 - The state directory (`MODPIPE_UI_STATE`, default `~/.modpipe-ui`) must be on a filesystem compute nodes can
   see (`/home`, not `/tmp`): the job reads its params and writes its Slurm log there.
