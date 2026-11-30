@@ -146,12 +146,122 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(cm.exception.status, 404)
 
 
+class RunTests(unittest.TestCase):
+    """Running a saved version from its form: what the form may change, version pinning, hidden services."""
+
+    @classmethod
+    def setUpClass(cls):
+        from modpipe.api import Catalog
+        cls.cat = Catalog()
+
+    def setUp(self):
+        FakeWorkspace.store = {}
+        self.ws = FakeWorkspace(ALICE)
+        p = Catalog_template("sars2_wastewater")
+        r = services.save(self.cat, self.ws, {"service": {"label": "Wastewater", "pipeline": p}}, ALICE)
+        self.folder, self.doc = r["path"], r["service"]
+        self.inputs = {n: {"fixture": "x"} for n in p["inputs"] if n != "reference"}
+
+    def body(self, **kw):
+        return {"service": {"path": self.folder, "version": 1}, "inputs": self.inputs, **kw}
+
+    def test_form_values_fill_the_saved_version(self):
+        opt = self.doc["form"]["options"][0]["key"]
+        sid, _, pid = opt.split(".")
+        step_off = self.doc["form"]["optional_steps"][0]["step"]
+        p, ref, warnings = services.runnable(self.cat, self.ws, self.body(options={opt: "artic_v5.3.2"}, disabled=[step_off]), ALICE)
+        self.assertEqual(p["steps"][sid]["params"][pid], "artic_v5.3.2")
+        self.assertEqual(p["ui"]["disabled"], [step_off])
+        self.assertEqual(p["inputs"]["samples"]["source"], {"fixture": "x"})
+        self.assertEqual(ref, {"path": self.folder, "version": 1, "label": "Wastewater", "id": "wastewater"})
+        self.assertEqual(warnings, [])
+
+    def test_the_form_limits_what_changes(self):
+        hidden_param = next(f"{sid}.params.{pid}" for sid, st in self.doc["pipeline"]["steps"].items()
+                            for pid in self.cat.mods.get(st["module"]).params
+                            if f"{sid}.params.{pid}" not in {o["key"] for o in self.doc["form"]["options"]})
+        fixed_step = next(s for s in self.doc["pipeline"]["steps"]
+                          if s not in {o["step"] for o in self.doc["form"]["optional_steps"]})
+        for kw, msg in (({"options": {hidden_param: 1}}, "not an option"),
+                        ({"options": {"rm -rf /": 1}}, "not an option"),
+                        ({"disabled": [fixed_step]}, "can't be switched off"),
+                        ({"disabled": "all"}, "list of step ids"),
+                        ({"inputs": {"nope": {"fixture": "x"}}}, "not an input")):
+            with self.assertRaises(services.ServiceError, msg=msg) as cm:
+                services.runnable(self.cat, self.ws, {**self.body(), **kw}, ALICE)
+            self.assertEqual(cm.exception.status, 400)
+            self.assertTrue(any(msg in e for e in cm.exception.extra["errors"]), cm.exception.extra)
+
+    def test_runs_the_version_asked_for(self):
+        p2 = copy.deepcopy(self.doc["pipeline"])
+        p2["description"] = "second"
+        services.save(self.cat, self.ws, {"service": {"label": "Wastewater", "id": "wastewater", "pipeline": p2},
+                                          "base_version": 1}, ALICE)
+        p, ref, _ = services.runnable(self.cat, self.ws, self.body(), ALICE)
+        self.assertEqual((ref["version"], p.get("description")), (1, self.doc["pipeline"].get("description")))
+        b = self.body()
+        b["service"]["version"] = 2
+        p, ref, _ = services.runnable(self.cat, self.ws, b, ALICE)
+        self.assertEqual((ref["version"], p["description"]), (2, "second"))
+        for v in (3, 0, "1", True):
+            b["service"]["version"] = v
+            with self.assertRaises(services.ServiceError):
+                services.runnable(self.cat, self.ws, b, ALICE)
+
+    def test_changed_module_warns(self):
+        FakeWorkspace.store[self.folder + "/versions/v0001.json"]["modules"]["ivar_trim"] = {"descriptor": "0", "tool": "old"}
+        mod = self.cat.mods.get("ivar_trim")
+        if not mod:
+            self.skipTest("no ivar_trim module")
+        _, _, warnings = services.runnable(self.cat, self.ws, self.body(), ALICE)
+        self.assertTrue(any("ivar_trim changed" in w for w in warnings), warnings)
+
+    def test_preview_reports_missing_data(self):
+        r = services.preview(self.cat, self.ws, {"service": {"path": self.folder, "version": 1}}, ALICE)
+        self.assertFalse(r["ok"])
+        self.assertTrue(any(i["where"] == "inputs.samples" for i in r["issues"]), r["issues"])
+        r = services.preview(self.cat, self.ws, self.body(), ALICE)
+        self.assertNotIn("pipeline", r)
+        self.assertFalse(any(i["where"].startswith("inputs.samples") and i["severity"] == "error" for i in r["issues"]))
+
+    def test_hide(self):
+        r = services.hide(self.cat, self.ws, {"path": self.folder}, ALICE)
+        self.assertTrue(r["hidden"])
+        self.assertIn(self.folder + "/versions/v0001.json", FakeWorkspace.store)       # versions kept
+        self.assertEqual(FakeWorkspace.store[self.folder + "/deleted.json"]["by"], ALICE)
+        for fn, b in ((services.runnable, self.body()), (services.preview, self.body()),
+                      (services.save, {"service": {"label": "Wastewater", "pipeline": self.doc["pipeline"]}, "base_version": 1})):
+            with self.assertRaises(services.ServiceError, msg=fn.__name__) as cm:
+                fn(self.cat, self.ws, b, ALICE)
+            self.assertEqual(cm.exception.status, 409, fn.__name__)
+        del FakeWorkspace.store[self.folder + "/deleted.json"]                         # restore by hand
+        services.runnable(self.cat, self.ws, self.body(), ALICE)
+        with self.assertRaises(services.ServiceError) as cm:
+            services.hide(self.cat, self.ws, {"path": f"/{ALICE}/home/services/none"}, ALICE)
+        self.assertEqual(cm.exception.status, 404)
+
+
+def Catalog_template(name):
+    from modpipe.api import Catalog
+    return Catalog().template_pipeline(name)["pipeline"]
+
+
 class ServiceApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         cls.old = os.environ.get("MODPIPE_UI_STATE")
-        os.environ["MODPIPE_UI_STATE"] = cls.tmp
+        cls.old_path = os.environ["PATH"]
+        os.environ["MODPIPE_UI_STATE"] = os.path.join(cls.tmp, "state")
+        bindir = os.path.join(cls.tmp, "bin")
+        os.makedirs(bindir)
+        with open(os.path.join(bindir, "sbatch"), "w") as f:
+            f.write("#!/bin/bash\necho 4243\n")
+        with open(os.path.join(bindir, "sacct"), "w") as f:
+            f.write("#!/bin/bash\necho '4243|PENDING|00:00:00|0:0|'\n")
+        for x in ("sbatch", "sacct"):
+            os.chmod(os.path.join(bindir, x), 0o755)
+        os.environ["PATH"] = bindir + os.pathsep + os.environ["PATH"]
         import importlib
         import modpipe.api as api
         importlib.reload(api)
@@ -164,6 +274,7 @@ class ServiceApiTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.httpd.shutdown()
         cls.httpd.server_close()
+        os.environ["PATH"] = cls.old_path
         if cls.old is None:
             os.environ.pop("MODPIPE_UI_STATE", None)
         else:
@@ -203,6 +314,37 @@ class ServiceApiTests(unittest.TestCase):
         st, r = self.call("/api/services", {"service": {"label": ""}}, tok)
         self.assertEqual(st, 400)
         self.assertIn("errors", r)
+
+    def test_submit_preview_and_delete_a_service(self):
+        FakeWorkspace.store = {}
+        tok = signed_tokens.token(ALICE)
+        st, r = self.call("/api/services", {"service": {"label": "Quick protein tree", "pipeline": tree_pipeline()}}, tok)
+        path = r["path"]
+        run = {"service": {"path": path, "version": 1}, "inputs": {"proteins": {"feature_ids": ["fig|1206109.14.peg.1"]}},
+               "options": {"align.params.strategy": "auto"}}
+        st, r = self.call("/api/services/preview", run, tok)
+        self.assertEqual(st, 200)
+        self.assertTrue(r["ok"], r.get("errors"))
+        self.assertEqual(r["service"]["version"], 1)
+        st, r = self.call("/api/submit", {**run, "output_path": f"/{ALICE}/home/runs", "output_file": "t1"}, tok)
+        self.assertEqual(st, 200, r)
+        self.assertEqual(r["job"]["service"], {"path": path, "version": 1, "label": "Quick protein tree", "id": "quick_protein_tree"})
+        self.assertEqual(r["job"]["name"], "Quick protein tree")
+        st, r = self.call("/api/submit", {**run, "options": {"tree.params.gamma": True, "align.params.nope": 1},
+                                          "output_path": f"/{ALICE}/home/runs", "output_file": "t2"}, tok)
+        self.assertEqual(st, 400)
+        st, r = self.call("/api/submit", {**run, "template": "align_and_tree", "output_path": "/x/home", "output_file": "t3"}, tok)
+        self.assertEqual(st, 400)
+        st, r = self.call("/api/services/preview", run, signed_tokens.token(BOB))      # bob can't read alice's
+        self.assertEqual(st, 403)
+        st, r = self.call("/api/services/delete", {"path": path}, tok)
+        self.assertEqual((st, r["hidden"]), (200, True))
+        st, r = self.call("/api/submit", {**run, "output_path": f"/{ALICE}/home/runs", "output_file": "t4"}, tok)
+        self.assertEqual(st, 409)
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/jobs", headers={"Authorization": tok})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            jobs = json.loads(resp.read())
+        self.assertEqual([j["service"]["version"] for j in jobs], [1])
 
 
 def services_user(tok):

@@ -24,7 +24,10 @@ Endpoints (JSON):
   POST /api/services/check   {service}                          -> {ok, errors, warnings, issues, form}  (form: default if none)
   POST /api/services         {service, folder?, base_version?}  (auth) save a new version  -> {ok, path, version, service}
   POST /api/services/restore {path, version, base_version}      (auth) an old version as the new current one
-  POST /api/submit        {pipeline | template+inputs+template_params, output_path, output_file}  (auth) -> {job}
+  POST /api/services/delete  {path}                             (auth) hide the service (deleted.json); versions kept
+  POST /api/services/preview {service: {path, version}, inputs, options, disabled}  (auth) check a form's run
+  POST /api/submit        {pipeline | template+inputs+template_params | service+inputs+options+disabled,
+                           output_path, output_file}  (auth) -> {job}  (service: {path, version}, recorded on the job)
   GET  /api/jobs                      (auth) this user's jobs with their state
   GET  /api/jobs/<id>                 (auth, GoWe) one run: state, per-step state/timing/outputs, the pipeline
   POST /api/jobs/<id>/cancel          (auth, GoWe) cancel the run
@@ -258,9 +261,11 @@ def _sbatch_args(resources):
     return args
 
 
-def submit(cat, body, token, user):
-    if body.get("pipeline") and body.get("template"):
-        raise ApiError(400, "give either pipeline or template, not both")
+def submit(cat, body, token, user, ws=None):
+    if not isinstance(body, dict):
+        raise ApiError(400, "body must be an object")
+    if sum(bool(body.get(k)) for k in ("pipeline", "template", "service")) > 1:
+        raise ApiError(400, "give one of pipeline, template or service")
     for k in ("output_path", "output_file"):
         if not body.get(k) or not isinstance(body[k], str):
             raise ApiError(400, f"{k} is required")
@@ -268,7 +273,13 @@ def submit(cat, body, token, user):
         raise ApiError(400, "output_file may only contain letters, digits, spaces and _ . ( ) + -")
     if not body["output_path"].startswith("/") or ".." in body["output_path"]:
         raise ApiError(400, "output_path must be an absolute workspace path")
-    if body.get("template"):
+    service, extra_warnings = None, []
+    if body.get("service"):
+        try:
+            p, service, extra_warnings = services.runnable(cat, ws or WORKSPACE(token), body, user)
+        except services.ServiceError as e:
+            raise ApiError(e.status, e.msg, e.extra)
+    elif body.get("template"):
         try:
             p = instantiate(body["template"], body.get("inputs"), body.get("template_params"))
         except TemplateError as e:
@@ -278,8 +289,10 @@ def submit(cat, body, token, user):
         if not isinstance(p, dict):
             raise ApiError(400, "pipeline must be an object")
     res = cat.check(p)
+    res["warnings"] = extra_warnings + res["warnings"]
     if not res["ok"]:
-        raise ApiError(400, "pipeline is invalid", {"errors": res["errors"], "warnings": res["warnings"]})
+        raise ApiError(400, "pipeline is invalid", {"errors": res["errors"], "warnings": res["warnings"],
+                                                    "issues": res["issues"]})
 
     jid = uuid.uuid4().hex[:12]
     jdir = os.path.join(STATE_DIR, "jobs", jid)
@@ -292,7 +305,7 @@ def submit(cat, body, token, user):
             import shutil
             shutil.rmtree(jdir, ignore_errors=True)          # nothing was submitted
             raise ApiError(e.status, e.msg, e.extra)
-        job = {"id": jid, "user": user, "name": p.get("name"), "template": body.get("template"),
+        job = {"id": jid, "user": user, "name": p.get("name"), "template": body.get("template"), "service": service,
                "output_path": body["output_path"], "output_file": body["output_file"],
                "submitted": datetime.datetime.now().isoformat(timespec="seconds"), "resources": res["resources"],
                "pipeline": p, **fields, "warnings": res["warnings"] + [w for w in fields["warnings"] if w not in res["warnings"]]}
@@ -319,6 +332,7 @@ def submit(cat, body, token, user):
         raise ApiError(502, "sbatch failed: " + p_.stderr.decode(errors="replace")[-300:])
     slurm_id = p_.stdout.decode().strip().split(";")[0]
     job = {"id": jid, "slurm_id": slurm_id, "user": user, "name": p.get("name"), "template": body.get("template"),
+           "service": service,
            "output_path": body["output_path"], "output_file": body["output_file"],
            "result_folder": f"{body['output_path'].rstrip('/')}/.{body['output_file']}",
            "submitted": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -502,9 +516,11 @@ def make_handler(cat, origins):
                     if isinstance(svc.get("pipeline"), dict) and svc.get("form") is None:
                         svc["form"] = services.default_form(cat, svc["pipeline"])
                     return self._send(200, {**services.check(cat, svc), "form": svc.get("form")})
-                if method == "POST" and path in ("/api/services", "/api/services/restore"):
+                if method == "POST" and path in ("/api/services", "/api/services/restore", "/api/services/delete",
+                                                 "/api/services/preview"):
                     tok, user = self._auth()
-                    fn = services.save if path == "/api/services" else services.restore
+                    fn = {"/api/services": services.save, "/api/services/restore": services.restore,
+                          "/api/services/delete": services.hide, "/api/services/preview": services.preview}[path]
                     try:
                         return self._send(200, fn(cat, WORKSPACE(tok), self._body(), user))
                     except services.ServiceError as e:

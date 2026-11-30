@@ -7,7 +7,14 @@ A service is a workspace folder, by default /<user>/home/services/<id>/:
 
     save(cat, ws, body, user)     body {service: {...}, folder?, base_version?}  -> {ok, path, version, service, ...}
     restore(cat, ws, body, user)  body {path, version, base_version}            -> same, as a new version
+    hide(cat, ws, body, user)     body {path}             "delete": writes deleted.json, keeps every version
     check(cat, svc)               -> {ok, errors, warnings, issues, resources}    (without saving)
+    runnable(cat, ws, body)       body {service: {path, version}, inputs, options, disabled}
+                                  -> (pipeline, service doc, warnings): that saved version with the form's values
+    preview(cat, ws, body)        the check of runnable()'s pipeline, for the form's live check
+
+A hidden service (deleted.json in its folder) is skipped by listings and refused by everything here; removing the
+marker by hand brings it back.
 
 Writes go through here so that validation and version numbering happen in one place. Concurrent saves are
 caught twice: `base_version` must name the current version (409 otherwise), and a version file is created
@@ -29,6 +36,7 @@ OPTION_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]{0,63})\.params\.([A-Za-z0-9_]+)
 SERVICE_KEYS = {"schema", "id", "label", "description", "version", "owner", "created", "updated", "chat_session_id",
                 "form", "modules", "pipeline", "folder"}
 MAX_VERSIONS = 9999
+HIDDEN = "deleted.json"
 
 
 class ServiceError(Exception):
@@ -260,6 +268,8 @@ def _write(cat, ws, folder, svc, base_version, user, res):
     cur_v = int((cur or {}).get("version") or 0)
     if cur and cur.get("schema") != SCHEMA:
         raise ServiceError(409, f"{folder}/service.json is not a modpipe service")
+    if cur and ws.get_json(f"{folder}/{HIDDEN}") is not None:
+        raise ServiceError(409, f"{folder} holds a deleted service; save in another folder")
     if base_version is None and cur:
         raise ServiceError(409, f"{folder} already holds a service (version {cur_v}); pass base_version to save a new version",
                            {"current_version": cur_v})
@@ -306,3 +316,122 @@ def restore(cat, ws, body, user):
     out = _write(cat, ws, folder, svc, body.get("base_version"), user, res)
     out["restored_from"] = v
     return out
+
+
+# ------------------------------------------------------------------ delete (hide)
+
+def _service_folder(body, user):
+    if not isinstance(body, dict) or not body.get("path"):
+        raise ServiceError(400, "path is required")
+    return _folder({"folder": body["path"]}, {}, user)
+
+
+def _current(ws, folder):
+    try:
+        cur = ws.get_json(folder + "/service.json")
+    except PermissionError:
+        raise ServiceError(403, f"no access to {folder}")
+    if not cur or cur.get("schema") != SCHEMA:
+        raise ServiceError(404, f"{folder} holds no service")
+    return cur
+
+
+def hide(cat, ws, body, user):
+    """Delete a service from the user's view: write the marker, keep the folder and every version."""
+    folder = _service_folder(body, user)
+    cur = _current(ws, folder)
+    try:
+        ws.put_json(f"{folder}/{HIDDEN}", {"deleted": _now(), "by": user, "version": cur.get("version")},
+                    {"modpipe_service_deleted": "1"}, overwrite=True)
+    except PermissionError:
+        raise ServiceError(403, f"no write access to {folder}")
+    return {"ok": True, "path": folder, "hidden": True}
+
+
+# ------------------------------------------------------------------ running a saved version from its form
+
+def load_version(ws, folder, version):
+    """A saved version (immutable), refusing hidden services."""
+    if not isinstance(version, int) or isinstance(version, bool) or not 1 <= version <= MAX_VERSIONS:
+        raise ServiceError(400, "service.version must be a version number")
+    try:
+        if ws.get_json(f"{folder}/{HIDDEN}") is not None:
+            raise ServiceError(409, "this service was deleted")
+        doc = ws.get_json(f"{folder}/versions/v{version:04d}.json")
+    except PermissionError:
+        raise ServiceError(403, f"no access to {folder}")
+    if not doc or doc.get("schema") != SCHEMA:
+        raise ServiceError(404, f"{folder} has no version {version}")
+    return doc
+
+
+def merge(cat, doc, body):
+    """The version's pipeline with the form's values filled in: sources only for the form's inputs, values only for
+    the form's options, switched-off steps only among its optional steps. (pipeline, warnings) or ServiceError."""
+    form = doc.get("form") or {}
+    p = copy.deepcopy(doc.get("pipeline") or {})
+    errors, warnings = [], []
+    on_form = {f.get("input") for f in form.get("inputs") or []}
+    inputs = body.get("inputs") or {}
+    if not isinstance(inputs, dict):
+        errors.append("inputs must be an object {input: source}")
+        inputs = {}
+    for name, src in inputs.items():
+        if name not in on_form or name not in (p.get("inputs") or {}):
+            errors.append(f"inputs.{name}: not an input of this service")
+        elif not isinstance(src, dict):
+            errors.append(f"inputs.{name}: the source must be an object")
+        else:
+            p["inputs"][name]["source"] = src
+    opts = body.get("options") or {}
+    keys = {o.get("key") for o in form.get("options") or []}
+    if not isinstance(opts, dict):
+        errors.append("options must be an object {<step>.params.<param>: value}")
+        opts = {}
+    for key, value in opts.items():
+        m = OPTION_RE.match(str(key))
+        if key not in keys or not m or m.group(1) not in (p.get("steps") or {}):
+            errors.append(f"{key}: not an option on this service's form")
+            continue
+        p["steps"][m.group(1)].setdefault("params", {})[m.group(2)] = value
+    if "disabled" in body:
+        dis = body.get("disabled")
+        allowed = {o.get("step") for o in form.get("optional_steps") or []}
+        if not isinstance(dis, list) or not all(isinstance(x, str) for x in dis):
+            errors.append("disabled must be a list of step ids")
+        else:
+            bad = [x for x in dis if x not in allowed]
+            if bad:
+                errors.append(f"disabled: {', '.join(bad)} can't be switched off on this service")
+            else:
+                p.setdefault("ui", {})["disabled"] = sorted(set(dis))
+    if errors:
+        raise ServiceError(400, "the form's values don't fit this service", {"errors": errors})
+    for mid, pin in (doc.get("modules") or {}).items():
+        mod = cat.mods.get(mid)
+        if not mod:
+            warnings.append(f"module {mid} is no longer available")
+        elif str(mod.version) != str(pin.get("descriptor")) or \
+                str((mod.d.get("tool") or {}).get("version") or "") != str(pin.get("tool") or ""):
+            warnings.append(f"{mid} changed since this version was saved (saved with descriptor {pin.get('descriptor')}, "
+                            f"tool {pin.get('tool') or '?'}; now {mod.version}, {(mod.d.get('tool') or {}).get('version') or '?'})")
+    p["name"] = doc.get("label") or p.get("name")
+    return p, warnings
+
+
+def runnable(cat, ws, body, user):
+    if not isinstance(body, dict) or not isinstance(body.get("service"), dict):
+        raise ServiceError(400, "body must be {service: {path, version}, inputs, options, disabled}")
+    folder = _service_folder(body["service"], user)
+    doc = load_version(ws, folder, body["service"].get("version"))
+    p, warnings = merge(cat, doc, body)
+    return p, {"path": folder, "version": doc["version"], "label": doc.get("label"), "id": doc.get("id")}, warnings
+
+
+def preview(cat, ws, body, user):
+    p, ref, warnings = runnable(cat, ws, body, user)
+    res = cat.check(p)
+    res["warnings"] = warnings + res["warnings"]
+    res["service"] = ref
+    res.pop("pipeline", None)
+    return res
