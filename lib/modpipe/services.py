@@ -162,6 +162,19 @@ def _text(v, name, maxlen, errors, required=False):
     return v.strip()
 
 
+def check_pipeline(cat, p):
+    """The check of a pipeline as a service stores it: input sources stripped, and the missing-source errors that
+    leaves dropped (the form supplies the data). The builder's live check and Save service both use this."""
+    res = cat.check(strip_sources(p))
+    keep = [it for it in res["issues"] if not (it["severity"] == "error" and it["where"].startswith("inputs.")
+                                                and it["msg"] == "needs a source object")]
+    res["issues"] = keep
+    res["errors"] = [f"{it['where']}: {it['msg']}" for it in keep if it["severity"] == "error"]
+    res["warnings"] = [f"{it['where']}: {it['msg']}" for it in keep if it["severity"] != "error"]
+    res["ok"] = not res["errors"]
+    return res
+
+
 def check(cat, svc):
     """Validate a service document (the service-level fields, the form, the pipeline without input sources)."""
     errors, warnings, issues = [], [], []
@@ -178,10 +191,8 @@ def check(cat, svc):
     p = svc.get("pipeline")
     if not isinstance(p, dict):
         return {"ok": False, "errors": errors + ["pipeline must be an object"], "warnings": warnings, "issues": []}
-    res = cat.check(strip_sources(p))
+    res = check_pipeline(cat, p)
     for it in res["issues"]:
-        if it["severity"] == "error" and it["where"].startswith("inputs.") and it["msg"] == "needs a source object":
-            continue                                    # the form supplies it
         issues.append(it)
         (errors if it["severity"] == "error" else warnings).append(f"{it['where']}: {it['msg']}")
 

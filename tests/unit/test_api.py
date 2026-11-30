@@ -73,11 +73,29 @@ class ApiTests(unittest.TestCase):
         t = {r["template"]: r for r in rows}
         self.assertIn("sars2_consensus", t)
         kinds = {o["kind"] for o in t["sars2_consensus"]["inputs"][0]["source_options"]}
-        self.assertEqual(kinds, {"paired_end_libs", "srr_ids"})
+        self.assertEqual(kinds, {"paired_end_libs", "single_end_libs", "srr_ids"})     # either kind of short reads
         ref = [i for i in t["sars2_consensus"]["inputs"] if i["name"] == "reference"][0]
         self.assertEqual(ref["default_source"], {"database_file": "artic_v4.1:reference"})
         db = [p for p in t["sars2_consensus"]["params"] if p["key"] == "primertrim.params.primers"][0]
         self.assertIn("artic_v4.1", [c["value"] for c in db["choices"]])
+
+    def test_short_reads_input_takes_paired_or_single(self):
+        from modpipe.api import Catalog
+        cat = Catalog()
+        p = cat.template_pipeline("wgs_assembly_qc")["pipeline"]
+        name = next(k for k, v in p["inputs"].items() if v["type"] == "reads.short.paired")
+        for k, v in p["inputs"].items():
+            v["source"] = v.get("source") or {"wsid": "/u/home/ref.fna"}
+        p["inputs"][name]["source"] = {"single_end_libs": [{"read": "/u/home/r.fq.gz"}]}
+        r = cat.check(p)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["pipeline"]["inputs"][name]["type"], "reads.short.single")
+        p = cat.template_pipeline("polished_long_read_assembly")["pipeline"]
+        for k, v in p["inputs"].items():
+            v["source"] = {"single_end_libs": [{"read": "/u/home/r.fq.gz"}]} if v["type"].startswith("reads.short") \
+                else {"wsid": "/u/home/long.fq.gz"}
+        r = cat.check(p)
+        self.assertTrue(any("needs paired-end reads" in e for e in r["errors"]), r["errors"])
 
     def test_cors(self):
         _, _, h = self.call("GET", "/api/health", origin="http://localhost:3000")

@@ -20,7 +20,8 @@ Endpoints (JSON):
   GET  /api/source_options?type=&collection=1   data sources a pipeline input of that type can use
   GET  /api/databases?type=<type>     registry entries usable for a database parameter
   POST /api/instantiate   {template, inputs, template_params}           -> {ok, errors, warnings, pipeline, resources}
-  POST /api/validate      {pipeline}                                     -> same
+  POST /api/validate      {pipeline, service?}                           -> same (service: true ignores input data, as
+                                                                            a saved service has none)
   POST /api/services/check   {service}                          -> {ok, errors, warnings, issues, form}  (form: default if none)
   POST /api/services         {service, folder?, base_version?}  (auth) save a new version  -> {ok, path, version, service}
   POST /api/services/restore {path, version, base_version}      (auth) an old version as the new current one
@@ -87,8 +88,12 @@ class Catalog:
     def source_options(self, tid, collection):
         ts = self.ts
         opts = []
-        if ts.is_a(tid, "reads.short.paired"):
-            opts += [{"kind": "paired_end_libs", "label": "Paired-end reads from workspace", "wstypes": ["reads"]},
+        if tid in ("reads.short.paired", "reads.short.single"):
+            # either kind of short reads: the input's type follows the data chosen (pipeline.reads_type_from_source)
+            first = "paired_end_libs" if tid == "reads.short.paired" else "single_end_libs"
+            both = {"paired_end_libs": {"kind": "paired_end_libs", "label": "Paired-end reads from workspace", "wstypes": ["reads"]},
+                    "single_end_libs": {"kind": "single_end_libs", "label": "Single-end reads from workspace", "wstypes": ["reads"]}}
+            opts += [both[first], both["single_end_libs" if first == "paired_end_libs" else "paired_end_libs"],
                      {"kind": "srr_ids", "label": "SRA run accessions"}]
         elif ts.is_a(tid, "reads"):
             opts += [{"kind": "single_end_libs", "label": "Reads file(s) from workspace", "wstypes": ["reads"]},
@@ -507,6 +512,8 @@ def make_handler(cat, origins):
                     b = self._body()
                     if not isinstance(b.get("pipeline"), dict):
                         raise ApiError(400, "body must be {pipeline: {...}}")
+                    if b.get("service"):              # the builder: input data is chosen on the service's form
+                        return self._send(200, services.check_pipeline(cat, b["pipeline"]))
                     return self._send(200, cat.check(b["pipeline"]))
                 if method == "POST" and path == "/api/services/check":
                     b = self._body()

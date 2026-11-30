@@ -273,6 +273,8 @@ class Validator:
                         if fix:
                             plan.setdefault("fixable", []).append({"step": sid, "port": pid, "ref": r, **fix})
                         hint = f"; converter available: {', '.join(c['module'] for c in conv)}" if conv else ""
+                        if b.type == "reads.short.single" and ts.is_a("reads.short.paired", port["type"]):
+                            hint += f" ({m.id} needs paired-end reads; single-end reads were given)"
                         iss.error(pw, f"type mismatch: {r} is {b.type}, {m.id}.{pid} needs {port['type']}{hint}")
                         continue
                     attr_problem = False
@@ -518,6 +520,7 @@ def auto_convert(validator, p, where="pipeline", max_rounds=4):
         p = apply_ui(p)
     except ValueError as e:
         ui_issue = str(e)
+    p = reads_type_from_source(validator.ts, p)
     for _ in range(max_rounds):
         iss, plan = validator.validate(p, where=where)
         fixes = plan.get("fixable") or []
@@ -543,6 +546,25 @@ def auto_convert(validator, p, where="pipeline", max_rounds=4):
         iss.error("ui.disabled", ui_issue)
     plan["auto_converters"] = notes
     return p, iss, plan
+
+
+READS_FROM_SOURCE = {"paired_end_libs": "reads.short.paired", "single_end_libs": "reads.short.single"}
+
+
+def reads_type_from_source(ts, p):
+    """A short-reads pipeline input takes paired-end or single-end data whichever it was declared as: when its
+    source holds only single_end_libs (or only paired_end_libs), the input's type becomes reads.short.single
+    (reads.short.paired). Modules that accept any short reads then see the right type; one that needs paired reads
+    reports it. Mixed paired and single libraries in one input are left alone (the validator reports them).
+    Returns the pipeline (changed in place; auto_convert passes a copy)."""
+    for d in (p.get("inputs") or {}).values() if isinstance(p, dict) else []:
+        if not isinstance(d, dict) or d.get("type") not in ("reads.short.paired", "reads.short.single"):
+            continue
+        src = d.get("source") if isinstance(d.get("source"), dict) else {}
+        kinds = {READS_FROM_SOURCE[k] for k in READS_FROM_SOURCE if src.get(k)}
+        if len(kinds) == 1 and not set(src) & {"srr_ids", "srr_libs", "fixture"}:
+            d["type"] = kinds.pop()
+    return p
 
 
 def apply_ui(p):

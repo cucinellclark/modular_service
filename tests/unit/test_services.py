@@ -293,6 +293,16 @@ class ServiceApiTests(unittest.TestCase):
             with e:
                 return e.code, json.loads(e.read())
 
+    def test_validate_as_service_ignores_input_data(self):
+        p = tree_pipeline()                                   # its input has no source
+        st, plain = self.call("/api/validate", {"pipeline": p})
+        st, svc = self.call("/api/validate", {"pipeline": p, "service": True})
+        self.assertFalse(plain["ok"])
+        self.assertTrue(svc["ok"], svc["errors"])
+        p["steps"]["tree"]["in"]["alignment"] = "align.nothing"
+        st, svc = self.call("/api/validate", {"pipeline": p, "service": True})
+        self.assertFalse(svc["ok"])                           # real problems still count
+
     def test_check_save_restore(self):
         FakeWorkspace.store = {}
         svc = {"label": "Quick protein tree", "pipeline": tree_pipeline()}
