@@ -31,7 +31,8 @@ Jobs run with the signed-in user's BV-BRC token and write to their workspace.
 
 ## Services pages (Create a Service phase 2, 2026-11-29)
 The builder (`/app/ModularPipeline`, "Build a service") no longer runs anything: with nothing selected its inspector is
-the service form, and **Save service** saves a new version. Saved services run from their own pages:
+the service form, and **Save service** saves a new version. It is the only save (Save / Save as were removed
+2026-11-29); JSON and Download export, and older pipeline files in `home/pipeline` still open from the Pipelines view. Saved services run from their own pages:
 - `/app/MyService?path=<folder>[&version=N]`: the generated form (`app/MyService.js`), preview while editing, Submit.
 - `/app/MyServices`: cards with Open, Edit (`/app/ModularPipeline?service=<folder>`), Delete (hides it).
 - `/app/ServiceRuns[?job=<id>]`: the Runs view on its own page (`modpipe/RunsView.js`).
