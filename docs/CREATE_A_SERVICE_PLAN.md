@@ -159,6 +159,46 @@ looks up its draft by session ID.
 
 Phases 1–2 give a usable feature with no chat, and phase 3 fixes the contract the Copilot session builds against.
 
+## 6a. Phase 2 in detail (planned 2026-11-29)
+
+Goal: a saved service runs from its own form, and the user's services are in the Tools & Services menu.
+
+### API (ModularService)
+
+| change | detail |
+|---|---|
+| `POST /api/submit` with `service` | Body `{service: {path, version}, inputs: {<input>: source}, options: {<step>.params.<id>: value}, disabled: [<step>], output_path, output_file}`. The server reads `versions/vNNNN.json` **as the user** (immutable, so the run is exactly that version), then fills in only what the form allows: sources for the form's inputs, values for `form.options` keys, `disabled` only among `form.optional_steps`. Anything else is a 400. Then the usual check and submission |
+| `POST /api/services/preview` | The same body without the results fields. Returns the check of the merged pipeline (errors per input or option, jobs, resources) for the form's live check |
+| Job records | `service: {path, version, label}` on the job; `GET /api/jobs` returns it |
+| `POST /api/services/delete` `{path}` | Deletes the service folder, files first and then folders, because the workspace's recursive delete leaves files behind (seen 2026-11-29). Refuses folders without a `service.json` |
+| Tests | Merge rules (an option not on the form, a step that isn't optional, an unknown input), version pinning, preview, delete, against the in-memory workspace |
+
+### Website (BV-BRC-Web, branch `create-a-service`)
+
+| piece | detail |
+|---|---|
+| `modpipe/Api.js` | The `api()` helper and the API URL, moved out of `ModularPipeline.js` so every page shares them |
+| `modpipe/ServiceStore.js` | Lists services with two workspace calls: `ls` of the services folder, then one `ls` of all the service folders, which returns `service.json` with its metadata (label, version). It also keeps recently opened services in `localStorage` for the menu, and handles delete through the API |
+| `app/MyService.js` (`/app/MyService?path=`) | The generated form: title, description, version; one data editor per input, using the form's label and help (`SourceEditor`); the form's options with their labels and defaults (`ParamEditor`); switches for the optional steps; results folder and run name; the live check (`/api/services/preview`); Submit, which opens the Runs page on the new run. A note appears if a newer version exists. Links: Edit, Runs |
+| `app/MyServices.js` (`/app/MyServices`) | Cards: name, description, step chain, version, last run (from `/api/jobs`). Open, Edit (`/app/ModularPipeline?service=<path>`), Delete (with a confirmation that names the folder) |
+| `app/ServiceRuns.js` (`/app/ServiceRuns`) | `RunsView` on its own page, showing each run's service and version. "Open in Build" becomes "Open the service" for service runs |
+| Header menu | A **My Services** section in Tools & Services, shown when signed in: up to 5 recent services, then *All my services*, *Runs*, *Build a service*. It is filled on sign-in like Favorite Folders, and again when a service is saved or deleted (topic `/modpipe/services/changed`). Mobile menu as well |
+| Workbench | Remove Run, the run setup and the Runs tab. The inspector's no-selection panel is the service form. `?service=<path>` opens a service. The Pipelines tab stays as the start view (it moves into the Create a Service start screen in phase 5) |
+
+### Order
+1. API: submit with service, preview, job records, delete, tests.
+2. `Api.js` and `ServiceStore.js`; the form page. The first point where a service can run end to end.
+3. The Runs page, then the All my services page.
+4. The header menu section.
+5. Workbench cleanup.
+
+### To confirm
+- The **menu section** sits where "Prototype" is today, and the builder link moves into it ("Build a service").
+- **Delete** removes every version. Runs and their results are kept; their records keep the path, so they show the
+  service as deleted.
+- Once Run is gone, **templates can't be run directly**: open one, save it as a service, then run its form (decided
+  2026-11-20, "templates are starting points only").
+
 ## 7. Open points
 
 1. **Network path.** The Copilot's tool server must reach the modpipe API (today `ash:12003`, or through dev-5).
