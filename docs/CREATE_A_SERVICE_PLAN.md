@@ -219,8 +219,9 @@ data editor".
   `makeLibraryID`; only the SRA part is in `AppBase`), tied to fixed attach points.
 
 ### Decided (2026-11-29)
-- **Mixing is allowed**: an input may hold paired-end and single-end libraries (and SRA runs of either layout); the
-  engine runs them per kind (below).
+- **One kind per input for now**: adding a library of the other kind (or an SRA run whose NCBI record says the other
+  layout or platform) shows a "Notice" like the other forms and isn't added. Running a mixed input per kind is a
+  later improvement (below, "Later: mixed inputs"); the user first chose it, then deferred it the same day.
 - **One-sample inputs take one library**; adding another asks to replace it; Sample Identifier is hidden there.
 - **Side by side**: Input File on the left, Selected Libraries on the right, as Taxonomic Classification does.
 - **Long reads get a platform choice** (Nanopore / PacBio) per library, like Assembly; the input's type follows it.
@@ -230,12 +231,12 @@ data editor".
 |---|---|
 | `modpipe/ReadLibraries.js` | One widget per reads input, built from the same markup and CSS classes (`appBox appShadow`, `paramlabel`, the arrow icons, `librarytable` / `libraryrow`, tooltip, X), so it looks the same. Rules as on the other forms: distinct read files, no duplicates, sample ids filled and checked, SRA check against NCBI with SRX expansion and title. `getSource()` returns the modpipe source: `paired_end_libs [{read1, read2, sample_id}]`, `single_end_libs [{read, sample_id, platform?}]`, `srr_libs [{srr_accession, sample_id}]`. `problems()` and `onChange` work like the data editors (`SourceEditor`), so the form's live check is unchanged |
 | Adders | Short-read inputs: paired, single, SRA. Long-read inputs: *Long read library* (file, platform Nanopore/PacBio, sample id) and SRA (platform from its NCBI record). Other inputs keep today's editors |
-| Kinds shown | Each Selected Libraries row says its kind (paired / single / nanopore / pacbio; SRA from NCBI). The live check says when an input will run per kind ("3 paired-end and 2 single-end samples: the per-sample steps run once for each kind") |
+| Kinds shown | Each Selected Libraries row says its kind (paired / single / nanopore / pacbio; SRA from NCBI). The first library fixes the input's kind; the other adders say which kind they take until the table is empty again |
 | One sample or many | A collection input takes many rows and shows Sample Identifier; a one-sample input takes one row (replace after a confirmation) and hides it |
 | `app/MyService.js` | Each reads input becomes the two boxes (titled with the input's form label and help) in place of its kind selector and editor |
 | Not now | Interleaved, mate-paired, conditions; rerun prefill (the widget takes an initial source, so "Run again" can use it later) |
 
-### Engine: running a mixed input per kind (ModularService)
+### Later: mixed inputs, run per kind (deferred 2026-11-29)
 Every layer assumes one type per input (the validator's bindings, the per-sample runner, ModularStep's "items of
 different types" check, the GoWe compile). Rather than giving each sample its own type everywhere, a mixed input is
 **split before the check** (`pipeline.split_by_kind`, next to `reads_type_from_source`, so validate, preview, submit,
@@ -258,10 +259,11 @@ templates (multi_sample_assembly, rnaseq_expression, sars2_*, taxonomic_profile)
 GoWe compile of a split pipeline, and one real GoWe run with a mixed input.
 
 ### Order
-1. Engine: `split_by_kind` (with the long-read platform and the SRA platform from `sra.py`), tests, a GoWe run.
+1. Engine (small): the long-read platform (`single_end_libs[].platform` -> `reads.long.nanopore|pacbio`, in
+   `reads_type_from_source`) and the SRA platform from `sra.py`; tests.
 2. `ReadLibraries.js` and its rules, with node tests for the parts without widgets (sample-id cleanup, duplicates,
-   the source it returns).
-3. `MyService.js` uses it; Runs page labels the copies.
+   kind checks, the source it returns).
+3. `MyService.js` uses it.
 4. The user tests in the browser.
 
 ## 7. Open points
