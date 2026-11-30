@@ -46,7 +46,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, gowe_backend, services
+from . import auth, gowe_backend, services, sra
 from .pipeline import Validator, auto_convert
 from .registry import DatabaseRegistry, ModuleRegistry
 from .templates import TemplateError, instantiate
@@ -56,7 +56,7 @@ from .util import read_json, read_yaml, repo_path
 STATE_DIR = os.environ.get("MODPIPE_UI_STATE", os.path.expanduser("~/.modpipe-ui"))
 _lock = threading.Lock()
 JOB_ID = re.compile(r"^[a-f0-9]{12}$")
-CONFIG = {"backend": "slurm", "gowe_server": None}      # set by serve()
+CONFIG = {"backend": "slurm", "gowe_server": None, "sra_lookup": False}      # set by serve()
 WORKSPACE = services.Workspace                          # (token) -> workspace client; tests swap in a fake
 
 
@@ -209,7 +209,8 @@ class Catalog:
                                    for k, v in (p.get("inputs") or {}).items()}}
 
     def check(self, p):
-        p2, iss, plan = auto_convert(Validator(self.ts, self.mods, self.dbs), p)
+        p2, iss, plan = auto_convert(Validator(self.ts, self.mods, self.dbs), p,
+                                     sra_layout=sra.layouts if CONFIG.get("sra_lookup") else None)
         r = plan.get("resources") or {}
         return {"ok": iss.ok, "errors": iss.errors, "warnings": iss.warnings, "issues": iss.items, "pipeline": p2,
                 "resources": {k: r.get(k) for k in ("cpu", "memory_gb", "runtime", "runtime_s", "partition")},
@@ -579,10 +580,10 @@ DEFAULT_ORIGINS = ("https://dev-5.bv-brc.org", "https://dev-3.bv-brc.org", "http
 
 
 def serve(host="127.0.0.1", port=8765, origins=DEFAULT_ORIGINS, cert=None, key=None, backend="slurm",
-          gowe_server=None):
+          gowe_server=None, sra_lookup=True):
     if backend == "gowe" and not gowe_server:
         raise SystemExit("--backend gowe needs --gowe-server URL (e.g. http://localhost:12007)")
-    CONFIG.update(backend=backend, gowe_server=gowe_server)
+    CONFIG.update(backend=backend, gowe_server=gowe_server, sra_lookup=sra_lookup)   # SRA layouts from NCBI (modpipe.sra)
     cat = Catalog()
     httpd = ThreadingHTTPServer((host, port), make_handler(cat, set(origins)))
     scheme = "http"

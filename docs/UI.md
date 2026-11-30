@@ -168,6 +168,12 @@ that already holds a service needs `base_version` = its current version (409 wit
 In the workbench: the inspector's **Service form** tab (with nothing selected), **Save service** in the Build header,
 and **Your services** on the Pipelines view.
 
+Short reads: a `reads.short.paired` or `reads.short.single` input takes either kind; its type follows the data chosen
+(`pipeline.reads_type_from_source`). For SRA runs the server asks NCBI for each run's layout (`lib/modpipe/sra.py`, the
+same E-utilities record as BV-BRC's `p3-sra --metaonly`, but counting the reads that have data instead of trusting the
+LIBRARY_LAYOUT field); answers are cached, and an unreachable NCBI leaves the declared type. `--no-sra-lookup` turns it
+off. Paired and single data mixed in one input is a check error.
+
 Prototype limits:
 - **Tokens are verified** (`lib/modpipe/auth.py`): the signature must check out against the BV-BRC signer's key and
   the token must not have expired; the user name comes from the verified token.

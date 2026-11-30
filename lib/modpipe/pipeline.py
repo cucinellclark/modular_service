@@ -509,7 +509,7 @@ class Validator:
         return out
 
 
-def auto_convert(validator, p, where="pipeline", max_rounds=4):
+def auto_convert(validator, p, where="pipeline", max_rounds=4, sra_layout=None):
     """Validate; where an edge can be fixed by one available converter module, insert that step and re-validate.
     Returns (pipeline, issues, plan); inserted steps are reported as warnings and marked "auto": true."""
     import copy
@@ -520,7 +520,7 @@ def auto_convert(validator, p, where="pipeline", max_rounds=4):
         p = apply_ui(p)
     except ValueError as e:
         ui_issue = str(e)
-    p = reads_type_from_source(validator.ts, p)
+    p, reads_notes = reads_type_from_source(validator.ts, p, sra_layout)
     for _ in range(max_rounds):
         iss, plan = validator.validate(p, where=where)
         fixes = plan.get("fixable") or []
@@ -544,27 +544,56 @@ def auto_convert(validator, p, where="pipeline", max_rounds=4):
         iss.warn("auto-converter", n)
     if ui_issue:
         iss.error("ui.disabled", ui_issue)
+    for sev, w, msg in reads_notes:
+        (iss.error if sev == "error" else iss.warn)(w, msg)
     plan["auto_converters"] = notes
     return p, iss, plan
 
 
 READS_FROM_SOURCE = {"paired_end_libs": "reads.short.paired", "single_end_libs": "reads.short.single"}
+SRA_TYPE = {"paired": "reads.short.paired", "single": "reads.short.single"}
 
 
-def reads_type_from_source(ts, p):
-    """A short-reads pipeline input takes paired-end or single-end data whichever it was declared as: when its
-    source holds only single_end_libs (or only paired_end_libs), the input's type becomes reads.short.single
-    (reads.short.paired). Modules that accept any short reads then see the right type; one that needs paired reads
-    reports it. Mixed paired and single libraries in one input are left alone (the validator reports them).
-    Returns the pipeline (changed in place; auto_convert passes a copy)."""
-    for d in (p.get("inputs") or {}).values() if isinstance(p, dict) else []:
+def reads_type_from_source(ts, p, sra_layout=None):
+    """A short-reads pipeline input takes paired-end or single-end data whichever it was declared as: its type
+    becomes the kind of the data chosen (paired_end_libs / single_end_libs, and SRA runs when `sra_layout` is given:
+    a function [accession] -> {accession: 'paired' | 'single' | None}, e.g. modpipe.sra.layouts). Modules that accept
+    any short reads then see the right type; one that needs paired reads reports it. An SRA run of unknown layout
+    leaves the declared type (BV-BRC staging checks it again).
+    Returns (pipeline, [(where, message)] errors and warnings: a mix of paired and single data in one input).
+    The pipeline is changed in place; auto_convert passes a copy."""
+    notes = []
+    for name, d in ((p.get("inputs") or {}).items() if isinstance(p, dict) else []):
         if not isinstance(d, dict) or d.get("type") not in ("reads.short.paired", "reads.short.single"):
             continue
         src = d.get("source") if isinstance(d.get("source"), dict) else {}
-        kinds = {READS_FROM_SOURCE[k] for k in READS_FROM_SOURCE if src.get(k)}
-        if len(kinds) == 1 and not set(src) & {"srr_ids", "srr_libs", "fixture"}:
-            d["type"] = kinds.pop()
-    return p
+        if "fixture" in src:
+            continue
+        kinds = {}                                  # type -> what gave it
+        for k, t in READS_FROM_SOURCE.items():
+            if src.get(k):
+                kinds.setdefault(t, []).append(k.replace("_", " "))
+        accs = [str(a) for a in src.get("srr_ids") or [] if isinstance(src.get("srr_ids"), list)] + \
+               [str(l.get("srr_accession")) for l in src.get("srr_libs") or [] if isinstance(l, dict) and l.get("srr_accession")]
+        unknown = False
+        if accs:
+            lay = sra_layout(accs) if sra_layout else {}
+            for a in accs:
+                t = SRA_TYPE.get(lay.get(a))
+                if t:
+                    kinds.setdefault(t, []).append(a)
+                else:
+                    unknown = True
+        if len(kinds) > 1:
+            notes.append(("error", f"inputs.{name}", "mixes paired-end (" + ", ".join(kinds["reads.short.paired"][:4]) +
+                          ") and single-end (" + ", ".join(kinds["reads.short.single"][:4]) + ") reads; one input takes "
+                          "one kind (use two inputs)"))
+        elif len(kinds) == 1 and not unknown:
+            t = next(iter(kinds))
+            if accs and t != d["type"]:
+                notes.append(("warning", f"inputs.{name}", f"the SRA runs are {t.split('.')[-1]}-end; using {t}"))
+            d["type"] = t
+    return p, notes
 
 
 def apply_ui(p):

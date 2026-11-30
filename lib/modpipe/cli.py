@@ -180,7 +180,7 @@ def cmd_serve(a):
             return 2
         cert, key = self_signed_cert(socket.getfqdn())
     serve(a.host, a.port, a.origin or list(DEFAULT_ORIGINS), cert, key, backend=a.backend,
-          gowe_server=a.gowe_server or os.environ.get("GOWE_SERVER"))
+          gowe_server=a.gowe_server or os.environ.get("GOWE_SERVER"), sra_lookup=not a.no_sra_lookup)
     return 0
 
 
@@ -406,6 +406,8 @@ def main(argv=None):
     s.add_argument("--backend", choices=["slurm", "gowe"], default="slurm",
                    help="slurm: one App-ModularPipeline Slurm job; gowe: compile + submit to GoWe as the user")
     s.add_argument("--gowe-server", help="GoWe server URL for --backend gowe (or GOWE_SERVER)")
+    s.add_argument("--no-sra-lookup", action="store_true",
+                   help="don't ask NCBI whether SRA runs are paired- or single-end (they are then taken as paired)")
     s.set_defaults(fn=cmd_serve)
     s = sub.add_parser("list-templates")
     s.add_argument("--json", action="store_true")
