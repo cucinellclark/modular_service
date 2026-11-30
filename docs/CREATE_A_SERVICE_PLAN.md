@@ -170,7 +170,7 @@ Goal: a saved service runs from its own form, and the user's services are in the
 | `POST /api/submit` with `service` | Body `{service: {path, version}, inputs: {<input>: source}, options: {<step>.params.<id>: value}, disabled: [<step>], output_path, output_file}`. The server reads `versions/vNNNN.json` **as the user** (immutable, so the run is exactly that version), then fills in only what the form allows: sources for the form's inputs, values for `form.options` keys, `disabled` only among `form.optional_steps`. Anything else is a 400. Then the usual check and submission |
 | `POST /api/services/preview` | The same body without the results fields. Returns the check of the merged pipeline (errors per input or option, jobs, resources) for the form's live check |
 | Job records | `service: {path, version, label}` on the job; `GET /api/jobs` returns it |
-| `POST /api/services/delete` `{path}` | Deletes the service folder, files first and then folders, because the workspace's recursive delete leaves files behind (seen 2026-11-29). Refuses folders without a `service.json` |
+| `POST /api/services/delete` `{path}` | **Hides** the service (decided 2026-11-29): writes a marker `deleted.json` `{deleted, by}` into the folder and keeps every version. Listings skip marked folders; `submit`, `preview` and `save` refuse a hidden service (409). There is no restore in the UI: deleting `deleted.json` in the workspace browser brings it back. Refuses folders without a `service.json` |
 | Tests | Merge rules (an option not on the form, a step that isn't optional, an unknown input), version pinning, preview, delete, against the in-memory workspace |
 
 ### Website (BV-BRC-Web, branch `create-a-service`)
@@ -180,7 +180,7 @@ Goal: a saved service runs from its own form, and the user's services are in the
 | `modpipe/Api.js` | The `api()` helper and the API URL, moved out of `ModularPipeline.js` so every page shares them |
 | `modpipe/ServiceStore.js` | Lists services with two workspace calls: `ls` of the services folder, then one `ls` of all the service folders, which returns `service.json` with its metadata (label, version). It also keeps recently opened services in `localStorage` for the menu, and handles delete through the API |
 | `app/MyService.js` (`/app/MyService?path=`) | The generated form: title, description, version; one data editor per input, using the form's label and help (`SourceEditor`); the form's options with their labels and defaults (`ParamEditor`); switches for the optional steps; results folder and run name; the live check (`/api/services/preview`); Submit, which opens the Runs page on the new run. A note appears if a newer version exists. Links: Edit, Runs |
-| `app/MyServices.js` (`/app/MyServices`) | Cards: name, description, step chain, version, last run (from `/api/jobs`). Open, Edit (`/app/ModularPipeline?service=<path>`), Delete (with a confirmation that names the folder) |
+| `app/MyServices.js` (`/app/MyServices`) | Cards: name, description, step chain, version, last run (from `/api/jobs`). Open, Edit (`/app/ModularPipeline?service=<path>`), Delete (hides it, after a confirmation). Hidden services are never shown |
 | `app/ServiceRuns.js` (`/app/ServiceRuns`) | `RunsView` on its own page, showing each run's service and version. "Open in Build" becomes "Open the service" for service runs |
 | Header menu | A **My Services** section in Tools & Services, shown when signed in: up to 5 recent services, then *All my services*, *Runs*, *Build a service*. It is filled on sign-in like Favorite Folders, and again when a service is saved or deleted (topic `/modpipe/services/changed`). Mobile menu as well |
 | Workbench | Remove Run, the run setup and the Runs tab. The inspector's no-selection panel is the service form. `?service=<path>` opens a service. The Pipelines tab stays as the start view (it moves into the Create a Service start screen in phase 5) |
@@ -192,12 +192,13 @@ Goal: a saved service runs from its own form, and the user's services are in the
 4. The header menu section.
 5. Workbench cleanup.
 
-### To confirm
-- The **menu section** sits where "Prototype" is today, and the builder link moves into it ("Build a service").
-- **Delete** removes every version. Runs and their results are kept; their records keep the path, so they show the
-  service as deleted.
-- Once Run is gone, **templates can't be run directly**: open one, save it as a service, then run its form (decided
-  2026-11-20, "templates are starting points only").
+### Decided (2026-11-29)
+- **Menu**: My Services replaces the "Prototype" section; the builder link moves into it as "Build a service". It
+  lists the **5 most recent** services (opened or saved in this browser, else the newest saved), then *All my
+  services*, *Runs*, *Build a service*.
+- **Delete hides** a service and keeps all its versions; no restore in the UI (remove `deleted.json` by hand). A
+  hidden service's form page says it was deleted and can't submit. Past runs keep their results and records.
+- **Run is removed** from the builder: templates are run by saving them as a service first.
 
 ## 7. Open points
 
