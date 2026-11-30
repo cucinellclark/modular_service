@@ -42,6 +42,7 @@
 4c. **Explain parameters**: give each parameter a `label` and a `description`. For an enum, `enum_help` maps each
    choice to what it does (`{conservative: "..."}`). The forms show these under the parameter's (i) button.
    Take the wording from the tool's own help (`reference/tools/<tool>/help.txt`, or the tool's CLI source).
+   `tools/describe_params.py draft --modules <id>` drafts both with an LLM for you to review (then `apply`).
 
 5. **Set resources** (cpu/memory/runtime) conservatively. These feed preflight.
 
