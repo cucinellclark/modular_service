@@ -18,7 +18,7 @@ OUT_KEYS = {"id", "type", "type_from", "path", "parts", "required", "when", "att
             "indexed_genome"}
 SERVICE_KEYS = {"app", "fixed", "note"}
 PARAM_KEYS = {"id", "type", "default", "min", "max", "enum", "db_type", "label", "description", "required", "advanced",
-              "pattern"}
+              "pattern", "enum_help"}      # enum_help: {choice: what it does}, shown in the forms' (i) details
 CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 
 
@@ -179,6 +179,16 @@ class ModuleRegistry:
                 continue
             if p["type"] == "enum" and not p.get("enum"):
                 iss.error(pw, "enum parameter needs `enum` values")
+            if p.get("enum_help") is not None:
+                eh = p["enum_help"]
+                if p["type"] != "enum" or not isinstance(eh, dict):
+                    iss.error(pw, "`enum_help` is a {choice: text} map for enum parameters")
+                else:
+                    for k, v in eh.items():
+                        if k not in [str(x) for x in p.get("enum") or []]:
+                            iss.error(pw, f"enum_help: {k!r} is not one of the choices")
+                        if not isinstance(v, str) or not v.strip():
+                            iss.error(pw, f"enum_help.{k}: needs text")
             if p.get("pattern") is not None:
                 if p["type"] != "string":
                     iss.error(pw, "`pattern` only applies to string parameters")

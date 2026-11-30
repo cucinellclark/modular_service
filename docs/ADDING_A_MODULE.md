@@ -39,6 +39,10 @@
 4b. **Quote untrusted values**: `| q` on every input path, label and string param; give string params a
    `pattern`. `bin/modpipe lint` fails otherwise (see [SECURITY.md](SECURITY.md)).
 
+4c. **Explain parameters**: give each parameter a `label` and a `description`. For an enum, `enum_help` maps each
+   choice to what it does (`{conservative: "..."}`). The forms show these under the parameter's (i) button.
+   Take the wording from the tool's own help (`reference/tools/<tool>/help.txt`, or the tool's CLI source).
+
 5. **Set resources** (cpu/memory/runtime) conservatively. These feed preflight.
 
 5b. **Discovery run matching the module**: add a spec to `tools/module_discovery_specs.yaml`, then

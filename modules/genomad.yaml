@@ -16,7 +16,19 @@ outputs:
   - {id: summary, type: report.json, path: out/genome_summary/genome_summary.json}
 parameters:
   - {id: db, type: database, db_type: database.genomad, default: genomad_db_1.9, label: "geNomad database"}
-  - {id: filtering, type: enum, enum: [default, conservative, relaxed], default: default, label: "Filtering preset"}
+  - id: filtering
+    type: enum
+    enum: [default, conservative, relaxed]
+    default: default
+    label: "Filtering preset"
+    description: >-
+      After classification, geNomad filters the plasmid and virus calls to remove likely false positives
+      (minimum score, false discovery rate, number of genes, marker enrichment). The preset sets how strict
+      those filters are (geNomad --conservative / --relaxed).
+    enum_help:
+      default: "geNomad's standard post-classification filters: a balance of sensitivity and precision."
+      conservative: "More aggressive filters (--conservative): fewer plasmids and viruses, only those whose classification is strongly supported."
+      relaxed: "No post-classification filters (--relaxed): every sequence classified as plasmid or virus is kept; most sensitive, more false positives."
 resources: {cpu: 8, memory: 24G, runtime: 6h}
 command: |
   ln -s {{ inputs.contigs | q }} genome.fna &&
