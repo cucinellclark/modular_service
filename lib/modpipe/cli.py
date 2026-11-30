@@ -398,7 +398,7 @@ def main(argv=None):
     s = sub.add_parser("serve")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8765)
-    s.add_argument("--origin", action="append", help="allowed CORS origin (repeatable; default https://dev-5.bv-brc.org and http://localhost:3000)")
+    s.add_argument("--origin", action="append", help="allowed CORS origin (repeatable; default https://dev-5.bv-brc.org, https://dev-3.bv-brc.org and http://localhost:3000)")
     s.add_argument("--tls-cert", help="serve HTTPS with this PEM certificate (chain)")
     s.add_argument("--tls-key", help="private key for --tls-cert")
     s.add_argument("--self-signed", action="store_true",

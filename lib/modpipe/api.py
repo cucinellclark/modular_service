@@ -568,7 +568,7 @@ def self_signed_cert(hostname):
     return cert, key
 
 
-DEFAULT_ORIGINS = ("https://dev-5.bv-brc.org", "http://localhost:3000")
+DEFAULT_ORIGINS = ("https://dev-5.bv-brc.org", "https://dev-3.bv-brc.org", "http://localhost:3000")
 
 
 def serve(host="127.0.0.1", port=8765, origins=DEFAULT_ORIGINS, cert=None, key=None, backend="slurm",

@@ -84,7 +84,7 @@ template with an optional step and exposed options; the blank pipeline.
 ## Running it
 1. On the cluster host (where Slurm and the container are), start the API from the ModularService checkout:
    ```bash
-   bin/modpipe serve --port 8765            # allowed site origins default to https://dev-5.bv-brc.org and http://localhost:3000;
+   bin/modpipe serve --port 8765            # allowed site origins default to https://dev-5.bv-brc.org, https://dev-3.bv-brc.org and http://localhost:3000;
                                             # pass --origin <scheme://host[:port]> (repeatable) for others
    bin/modpipe serve --port 8765 --backend gowe --gowe-server http://localhost:12007   # submit through GoWe
    ```

@@ -37,7 +37,7 @@ values), the patterns, identifier and source-id rejection, and a real run whose 
 - **Tokens never appear on a command line or in a log.** Each job's token is written to a mode-600 file in its job
   directory and passed to the job by path (`MODPIPE_TOKEN_FILE`). The job reads it into the container environment
   and deletes it. The request log records only method, path and status.
-- **CORS allowlist** (`--origin`, default `https://dev-5.bv-brc.org` and `http://localhost:3000`). Other sites' pages
+- **CORS allowlist** (`--origin`, default `https://dev-5.bv-brc.org`, `https://dev-3.bv-brc.org` and `http://localhost:3000`). Other sites' pages
   can't call the API from a browser.
 - **Validated before Slurm.** A submitted pipeline is fully validated (the same checks as above) before `sbatch` runs.
   `output_file` and `output_path` are pattern-checked. Template names are `[A-Za-z0-9_]+`, so paths can't be
