@@ -29,6 +29,17 @@ jobs. Two backends:
 
 Jobs run with the signed-in user's BV-BRC token and write to their workspace.
 
+## Services pages (Create a Service phase 2, 2026-11-29)
+The builder (`/app/ModularPipeline`, "Build a service") no longer runs anything: with nothing selected its inspector is
+the service form, and **Save service** saves a new version. Saved services run from their own pages:
+- `/app/MyService?path=<folder>[&version=N]`: the generated form (`app/MyService.js`), preview while editing, Submit.
+- `/app/MyServices`: cards with Open, Edit (`/app/ModularPipeline?service=<folder>`), Delete (hides it).
+- `/app/ServiceRuns[?job=<id>]`: the Runs view on its own page (`modpipe/RunsView.js`).
+- Tools & Services > **My Services** (replaces "Prototype"): 5 recent services, All my services, Runs, Build a service
+  (`p3app.updateMyServicesList`, refreshed on `/modpipe/services/changed`).
+Shared code: `modpipe/Api.js` (API calls, CSS), `modpipe/ServiceStore.js` (listing, recent services, delete).
+The Workbench section below is the 2026-11-13 design; its Run, run setup and Runs tab were removed in phase 2.
+
 ## Workbench (redesign decided and built 2026-11-13)
 
 The page was an `AppBase` service form (template form / graph / JSON modes in one narrow column, a Validate button,

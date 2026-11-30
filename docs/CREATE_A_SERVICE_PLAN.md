@@ -1,10 +1,10 @@
 # Plan: "Create a Service" and "My Services"
 
-> **Status (2026-11-29): phases 0 and 1 built** on branch `create-a-service` (ModularService and BV-BRC-Web).
-> Phase 0: token verification (`lib/modpipe/auth.py`). Phase 1: `lib/modpipe/services.py` with `POST /api/services`,
-> `/api/services/restore` and `/api/services/check`; in the workbench, a **Service form** tab next to Run setup in the
-> inspector, **Save service** in the Build header, and "Your services" on the Pipelines view. Run stays on the
-> workbench until phase 2 gives each service its own form page (otherwise nothing could be run in between).
+> **Status (2026-11-29): phases 0, 1 and 2 built** on branch `create-a-service` (ModularService and BV-BRC-Web).
+> Phase 0: token verification (`lib/modpipe/auth.py`). Phase 1: `lib/modpipe/services.py`, `POST /api/services`
+> (+ `/restore`, `/check`), the builder's service form and Save service. Phase 2 (section 6a): submit/preview of a
+> saved version, hide-on-delete, the service form page (`/app/MyService`), `/app/MyServices`, `/app/ServiceRuns`,
+> the My Services menu section, and the builder without Run. The pages are not browser-tested yet (the user tests).
 > Decisions below were made with the user on 2026-11-19/20.
 > The Copilot-side work is specified separately in [COPILOT_SERVICE_BUILDER_HANDOFF.md](COPILOT_SERVICE_BUILDER_HANDOFF.md),
 > which is written to be taken into a session in `~/bvbrc-dev/Copilot/Agents`.
