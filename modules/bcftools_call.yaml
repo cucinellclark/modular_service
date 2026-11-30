@@ -14,9 +14,9 @@ outputs:
     parts: {vcf: calls.vcf.gz, index: calls.vcf.gz.csi}
     attributes: {compression: bgzip, indexed: true}
 parameters:
-  - {id: ploidy, type: int, default: 1, min: 1, max: 8, label: "Ploidy (1 for bacteria/viruses)"}
-  - {id: min_base_quality, type: int, default: 13, min: 0, advanced: true, label: "Minimum base quality (-Q)"}
-  - {id: min_mapping_quality, type: int, default: 0, min: 0, advanced: true, label: "Minimum mapping quality (-q)"}
+  - {id: ploidy, type: int, default: 1, min: 1, max: 8, label: "Ploidy (1 for bacteria/viruses)", description: "Sets the assumed ploidy for genotype calling via the --ploidy flag. Use 1 for haploid organisms like bacteria and viruses, or higher values for diploid/polyploid samples."}
+  - {id: min_base_quality, type: int, default: 13, min: 0, advanced: true, label: "Minimum base quality (-Q)", description: "Sets the minimum base quality threshold for mpileup via the -Q flag. Bases with quality scores below this value are ignored during pileup generation to reduce noise."}
+  - {id: min_mapping_quality, type: int, default: 0, min: 0, advanced: true, label: "Minimum mapping quality (-q)", description: "Sets the minimum mapping quality threshold for mpileup via the -q flag. Alignments with mapping quality scores below this value are skipped to ensure only reliably mapped reads are used."}
 resources: {cpu: 2, memory: 8G, runtime: 4h}
 command: |
   cp {{ inputs.reference | q }} ref.fa &&

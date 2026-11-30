@@ -16,7 +16,7 @@ outputs:
   - {id: flagstat, type: report.text, path: flagstat.txt}
 parameters:
   - {id: preset, type: enum, enum: [auto, sr, map-ont, map-hifi, map-pb, asm5, asm20], default: auto,
-     label: "minimap2 preset", description: "auto: sr for short reads, map-ont for nanopore, map-pb for PacBio"}
+     label: "minimap2 preset", description: "auto: sr for short reads, map-ont for nanopore, map-pb for PacBio", enum_help: {"auto": "Automatically selects sr for short reads, map-ont for Nanopore, or map-pb for PacBio based on input type.", "sr": "Uses preset for genomic short-read mapping.", "map-ont": "Uses preset for Nanopore reads vs reference mapping.", "map-hifi": "Uses preset for PacBio HiFi reads vs reference mapping.", "map-pb": "Uses preset for PacBio CLR reads vs reference mapping.", "asm5": "Uses preset for asm-to-ref mapping with ~0.1% sequence divergence.", "asm20": "Uses preset for asm-to-ref mapping with ~5% sequence divergence."}}
 resources: {cpu: 8, memory: 16G, runtime: 6h}
 command: |
   {% set t = inputs.reads.type %}

@@ -13,7 +13,7 @@ outputs:
   - {id: structures, type: report.text, path: trna.ss}
   - {id: stats, type: report.text, path: trna_stats.txt}
 parameters:
-  - {id: mode, type: enum, enum: [bacterial, archaeal, general], default: bacterial, label: "Search mode"}
+  - {id: mode, type: enum, enum: [bacterial, archaeal, general], default: bacterial, label: "Search mode", description: "Selects the search mode for tRNA detection, controlling which covariance models are used. This sets the -B, -A, or -G flag in tRNAscan-SE.", enum_help: {"bacterial": "Search for bacterial tRNAs using the -B flag.", "archaeal": "Search for archaeal tRNAs using the -A flag.", "general": "Use the general tRNA model including cytosolic tRNAs from all three domains, setting the -G flag."}}
 resources: {cpu: 4, memory: 4G, runtime: 4h}
 command: |
   tRNAscan-SE {{ {'bacterial': '-B', 'archaeal': '-A', 'general': '-G'}[params.mode] }} --thread {{ cpu }}

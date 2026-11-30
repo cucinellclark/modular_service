@@ -1,0 +1,18 @@
+{
+ "module": "cdhit",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:09:58",
+ "sources": [
+  "cd-hit --help",
+  "nf-core cdhit__cdhit meta.yml",
+  "nf-core cdhit__cdhitest meta.yml",
+  "how BV-BRC services call cd-hit"
+ ],
+ "notes": [],
+ "parameters": {
+  "identity": {
+   "description": "Sets the sequence identity threshold (-c) for clustering. It defines the minimum percentage of identical residues required for sequences to be grouped together, calculated against the shorter sequence's full length.",
+   "review": ""
+  }
+ }
+}

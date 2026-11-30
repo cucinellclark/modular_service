@@ -1,0 +1,18 @@
+{
+ "module": "kma",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:09",
+ "sources": [
+  "kma --help",
+  "nf-core kma__index meta.yml",
+  "nf-core kma__kma meta.yml",
+  "how BV-BRC services call kma"
+ ],
+ "notes": [],
+ "parameters": {
+  "db": {
+   "description": "Specifies the KMA template database to map reads against, such as CARD for AMR genes or VFDB for virulence factors. This sets the -t_db command-line flag.",
+   "review": ""
+  }
+ }
+}

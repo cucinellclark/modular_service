@@ -12,8 +12,8 @@ outputs:
   - {id: genes, type: sequences.dna.genes, path: genes.fna}
   - {id: gff, type: annotation.gff, path: genes.gff}
 parameters:
-  - {id: mode, type: enum, enum: [single, meta], default: single, label: "single (isolate) or meta (metagenome / short sequences)"}
-  - {id: translation_table, type: int, default: 11, min: 1, max: 25, label: "Genetic code"}
+  - {id: mode, type: enum, enum: [single, meta], default: single, label: "single (isolate) or meta (metagenome / short sequences)", description: "Selects the prediction procedure for isolate genomes or metagenomic/short sequences (sets -p). Use 'meta' for fragmented or short contigs typical of metagenomes.", enum_help: {"single": "Predicts genes in complete isolate genomes using standard training.", "meta": "Predicts genes in metagenomic assemblies or short sequences, adjusting for fragmented data."}}
+  - {id: translation_table, type: int, default: 11, min: 1, max: 25, label: "Genetic code", description: "Specifies the genetic code translation table to use for protein prediction (sets -g). Change this if the organism uses a non-standard genetic code."}
 resources: {cpu: 1, memory: 4G, runtime: 2h}
 command: |
   prodigal -p {{ params.mode }} -g {{ params.translation_table }} -i {{ inputs.contigs | q }}

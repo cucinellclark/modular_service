@@ -23,10 +23,10 @@ outputs:
 parameters:
   - {id: db, type: database, db_type: database.mash, default: mash_bvbrc_repref, label: "Genomes to search",
      description: "mash_bvbrc_repref (reference + representative genomes, fast) or mash_bvbrc_all (all bacterial/archaeal genomes, ~70 s, 8 GB RAM)"}
-  - {id: max_hits, type: int, default: 50, min: 1, max: 10000, label: "Maximum hits"}
+  - {id: max_hits, type: int, default: 50, min: 1, max: 10000, label: "Maximum hits", description: "Returns at most this many of the closest genomes."}
   - {id: max_distance, type: float, default: 1.0, min: 0, max: 1, label: "Maximum Mash distance",
      description: "0.05 is roughly the species boundary (~95% ANI); 0.01 ~ 99% ANI"}
-  - {id: max_pvalue, type: float, default: 1.0, min: 0, max: 1, label: "Maximum p-value", advanced: true}
+  - {id: max_pvalue, type: float, default: 1.0, min: 0, max: 1, label: "Maximum p-value", advanced: true, description: "Sets the maximum p-value threshold for filtering results, passed to mash dist via the -v flag. Use this to exclude hits with low statistical significance, though the default 1.0 includes all results."}
 
 resources: {cpu: 4, memory: 2G, runtime: 1h}   # mash_bvbrc_all raises memory through its database requirements
 

@@ -1,0 +1,21 @@
+{
+ "module": "freebayes",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:02",
+ "sources": [
+  "freebayes --help",
+  "nf-core freebayes meta.yml",
+  "how BV-BRC services call freebayes"
+ ],
+ "notes": [],
+ "parameters": {
+  "ploidy": {
+   "description": "Sets the default ploidy for the analysis to N (command-line flag: -p). Use this when analyzing polyploid organisms or pooled samples with a known number of genome copies.",
+   "review": ""
+  },
+  "min_alternate_fraction": {
+   "description": "Requires at least this fraction of observations supporting an alternate allele within a single individual to evaluate the position (command-line flag: -F). Adjust this to filter out low-frequency variants or noise in sequencing data.",
+   "review": ""
+  }
+ }
+}

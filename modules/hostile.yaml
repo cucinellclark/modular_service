@@ -16,7 +16,7 @@ outputs:
     attributes: {compression: gzip}
   - {id: report, type: report.json, path: hostile.json}
 parameters:
-  - {id: index, type: database, db_type: index.bowtie2, default: hostile_human_t2t_hla, label: "Host index"}
+  - {id: index, type: database, db_type: index.bowtie2, default: hostile_human_t2t_hla, label: "Host index", description: "Specifies the Bowtie2 index directory used to identify and remove host reads (e.g., human). Set this to a different index if your sample contains a different host organism or if the default human T2T+HLA index is not appropriate. (Sets --index)"}
 resources: {cpu: 8, memory: 16G, runtime: 4h}
 command: |
   {% if inputs.reads.type == 'reads.short.interleaved' %}{{ fail('hostile needs paired (two files) or single-end reads, not interleaved') }}{% endif %}

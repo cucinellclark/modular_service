@@ -1,0 +1,18 @@
+{
+ "module": "samtools_coverage",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:16",
+ "sources": [
+  "samtools --help",
+  "nf-core samtools__consensus meta.yml",
+  "nf-core samtools__depth meta.yml",
+  "how BV-BRC services call samtools"
+ ],
+ "notes": [],
+ "parameters": {
+  "per_position_depth": {
+   "description": "When enabled, runs `samtools depth -a` to output read depth at every position, including those with zero coverage. Use this for detailed coverage analysis, but note the output file can be very large for big genomes.",
+   "review": ""
+  }
+ }
+}

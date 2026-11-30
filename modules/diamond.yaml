@@ -13,9 +13,9 @@ outputs:
      description: "outfmt 6: qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen"}
 parameters:
   - {id: sensitivity, type: enum, enum: [fast, default, mid-sensitive, sensitive, more-sensitive, very-sensitive, ultra-sensitive],
-     default: default, label: "Sensitivity mode"}
-  - {id: evalue, type: float, default: 0.001, min: 0, label: "E-value cutoff"}
-  - {id: max_target_seqs, type: int, default: 25, min: 1, label: "Maximum hits per query"}
+     default: default, label: "Sensitivity mode", description: "Trade-off between speed and sensitivity: each mode adds the matching DIAMOND flag (--fast, --mid-sensitive, --sensitive, ...). More sensitive modes find more distant homologs but run slower.", enum_help: {"fast": "Fastest mode, suitable for large datasets where speed is prioritized over sensitivity.", "default": "Uses DIAMOND's default sensitivity settings when no specific mode flag is provided.", "mid-sensitive": "Moderate sensitivity, balancing speed and detection of distant homologs.", "sensitive": "Sensitive mode (--sensitive), for hits down to about 40% identity.", "more-sensitive": "Higher sensitivity for detecting more distant evolutionary relationships.", "very-sensitive": "Very high sensitivity, slower but detects weaker sequence similarities.", "ultra-sensitive": "Slowest mode, maximizing sensitivity for detecting very distant homologs."}}
+  - {id: evalue, type: float, default: 0.001, min: 0, label: "E-value cutoff", description: "Sets the maximum expected number of random hits with a score equal to or better than the observed score. It sets the --evalue flag in the DIAMOND command."}
+  - {id: max_target_seqs, type: int, default: 25, min: 1, label: "Maximum hits per query", description: "Limits the number of database sequences reported as hits for each query sequence. It sets the --max-target-seqs flag in the DIAMOND command."}
 resources: {cpu: 8, memory: 16G, runtime: 6h}
 command: |
   diamond makedb --in {{ inputs.subject | q }} -d subjectdb --threads {{ cpu }} --quiet &&

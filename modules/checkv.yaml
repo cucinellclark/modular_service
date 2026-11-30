@@ -14,7 +14,7 @@ outputs:
   - {id: viruses, type: sequences.dna.contigs, path: out/viruses.fna}
   - {id: proviruses, type: sequences.dna.contigs, path: out/proviruses.fna}
 parameters:
-  - {id: db, type: database, db_type: database.checkv, default: checkv_db_1.0, label: "CheckV database"}
+  - {id: db, type: database, db_type: database.checkv, default: checkv_db_1.0, label: "CheckV database", description: "Specifies the path to the CheckV reference database used for identifying viral markers and estimating genome quality (sets -d). Change this if you need to use a different version or custom database."}
 resources: {cpu: 8, memory: 16G, runtime: 4h}
 command: checkv end_to_end {{ inputs.contigs | q }} out -t {{ cpu }} -d {{ dbs.db | q }}
 tests:

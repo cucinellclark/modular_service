@@ -14,10 +14,10 @@ outputs:
   - {id: report, type: report.text, path: iq.iqtree}
   - {id: log, type: report.text, path: iq.log}
 parameters:
-  - {id: model, type: string, default: "MFP", pattern: "[A-Za-z0-9+_.,{}*:-]{1,100}", label: "Model (MFP = ModelFinder Plus; e.g. GTR+G, LG+G)"}
-  - {id: bootstrap, type: int, default: 0, min: 0, label: "Ultrafast bootstrap replicates (0 = none, else >= 1000)"}
-  - {id: fast, type: bool, default: false, advanced: true, label: "Fast tree search (--fast)"}
-  - {id: seed, type: int, default: 12345, advanced: true, label: "Random seed"}
+  - {id: model, type: string, default: "MFP", pattern: "[A-Za-z0-9+_.,{}*:-]{1,100}", label: "Model (MFP = ModelFinder Plus; e.g. GTR+G, LG+G)", description: "Specifies the substitution model or model selection strategy (e.g., MFP for ModelFinder Plus, GTR+G). Passed as the -m flag to iqtree2."}
+  - {id: bootstrap, type: int, default: 0, min: 0, label: "Ultrafast bootstrap replicates (0 = none, else >= 1000)", description: "Sets the number of ultrafast bootstrap replicates to compute support values. Must be 0 or >= 1000. Passed as the -B flag."}
+  - {id: fast, type: bool, default: false, advanced: true, label: "Fast tree search (--fast)", description: "Enables a fast tree search algorithm that resembles FastTree. Passed as the --fast flag."}
+  - {id: seed, type: int, default: 12345, advanced: true, label: "Random seed", description: "Sets the random number seed for reproducibility of stochastic processes like bootstrap or tree search. Passed as the --seed flag."}
 resources: {cpu: 8, memory: 16G, runtime: 12h}
 command: |
   {% if 0 < params.bootstrap < 1000 %}{{ fail('IQ-TREE ultrafast bootstrap needs >= 1000 replicates (or 0)') }}{% endif %}

@@ -11,10 +11,10 @@ inputs:
 outputs:
   - {id: counts, type: table.tsv.gene_counts, path: counts.tsv}
 parameters:
-  - {id: stranded, type: enum, enum: ["no", "yes", "reverse"], default: "no", label: "Strand-specific counting (-s)"}
-  - {id: feature_type, type: string, default: exon, pattern: "[A-Za-z0-9_]{1,32}", label: "Feature type (-t)"}
-  - {id: id_attribute, type: string, default: gene_id, pattern: "[A-Za-z0-9_]{1,32}", label: "ID attribute (-i)"}
-  - {id: mode, type: enum, enum: [union, intersection-strict, intersection-nonempty], default: union, label: "Overlap mode (-m)"}
+  - {id: stranded, type: enum, enum: ["no", "yes", "reverse"], default: "no", label: "Strand-specific counting (-s)", description: "Specifies whether the sequencing data is strand-specific using the -s flag. Change this to 'yes' or 'reverse' if the library preparation preserved strand information, otherwise leave as 'no'.", enum_help: {"no": "Counts reads regardless of their strand orientation relative to the feature.", "yes": "Counts only reads that align to the same strand as the feature.", "reverse": "Counts only reads that align to the opposite strand of the feature."}}
+  - {id: feature_type, type: string, default: exon, pattern: "[A-Za-z0-9_]{1,32}", label: "Feature type (-t)", description: "Selects the GTF feature type to count using the -t flag. Change this if your annotation uses a different feature type than 'exon', such as 'gene' or 'CDS'."}
+  - {id: id_attribute, type: string, default: gene_id, pattern: "[A-Za-z0-9_]{1,32}", label: "ID attribute (-i)", description: "Specifies the GTF attribute used as the unique feature ID with the -i flag. Change this if your GTF file uses a different attribute, like 'gene_name', to identify features."}
+  - {id: mode, type: enum, enum: [union, intersection-strict, intersection-nonempty], default: union, label: "Overlap mode (-m)", description: "Determines how reads overlapping multiple features are handled using the -m flag. Change this to 'intersection-strict' or 'intersection-nonempty' if you need stricter overlap criteria than the default 'union'.", enum_help: {"union": "A read counts for a feature if it overlaps it anywhere; reads touching two features are 'ambiguous' (the usual choice).", "intersection-strict": "A read counts for a feature only if every base of the read lies inside that feature.", "intersection-nonempty": "Like intersection-strict, but bases that fall outside every feature are ignored."}}
 resources: {cpu: 1, memory: 4G, runtime: 4h}
 command: |
   htseq-count -f bam -r pos -s {{ params.stranded }} -t {{ params.feature_type | q }} -i {{ params.id_attribute | q }}

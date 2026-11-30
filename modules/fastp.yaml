@@ -31,10 +31,10 @@ outputs:
     path: fastp.json
 
 parameters:
-  - {id: qualified_quality_phred, type: int, default: 15, min: 0, max: 60, label: "Minimum base quality (-q)"}
-  - {id: length_required, type: int, default: 50, min: 1, label: "Minimum read length after trimming (-l)"}
-  - {id: detect_adapter_for_pe, type: bool, default: true, label: "Detect adapters by overlap (paired reads)"}
-  - {id: cut_right, type: bool, default: false, advanced: true, label: "Sliding-window trim from 3' end (--cut_right)"}
+  - {id: qualified_quality_phred, type: int, default: 15, min: 0, max: 60, label: "Minimum base quality (-q)", description: "Sets the minimum Phred quality score for a base to be considered qualified (-q). Bases below this threshold are treated as unqualified and may trigger trimming or read filtering."}
+  - {id: length_required, type: int, default: 50, min: 1, label: "Minimum read length after trimming (-l)", description: "Sets the minimum length a read must have after trimming to be kept (-l). Reads shorter than this value are discarded."}
+  - {id: detect_adapter_for_pe, type: bool, default: true, label: "Detect adapters by overlap (paired reads)", description: "Enables adapter detection for paired-end reads by analyzing overlaps between R1 and R2 (--detect_adapter_for_pe). This helps identify adapters that are not present in the standard adapter list."}
+  - {id: cut_right, type: bool, default: false, advanced: true, label: "Sliding-window trim from 3' end (--cut_right)", description: "Enables sliding-window quality trimming from the 3' end (--cut_right). If a window's mean quality drops below the threshold, the bases in that window and all subsequent bases are trimmed."}
 
 resources: {cpu: 4, memory: 8G, runtime: 2h}
 

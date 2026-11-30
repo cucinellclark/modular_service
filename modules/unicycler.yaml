@@ -13,8 +13,8 @@ outputs:
   - {id: graph, type: assembly.graph.gfa, path: out/assembly.gfa}
   - {id: log, type: report.text, path: out/unicycler.log}
 parameters:
-  - {id: mode, type: enum, enum: [conservative, normal, bold], default: normal, label: "Bridging mode"}
-  - {id: min_fasta_length, type: int, default: 100, min: 1, label: "Exclude contigs shorter than (bp)"}
+  - {id: mode, type: enum, enum: [conservative, normal, bold], default: normal, label: "Bridging mode", description: "Controls the bridging mode for assembly, balancing contig size against misassembly rates. Set via the --mode flag.", enum_help: {"conservative": "Produces smaller contigs with the lowest misassembly rate.", "normal": "Produces moderate contig size and misassembly rate.", "bold": "Produces the longest contigs but with a higher misassembly rate."}}
+  - {id: min_fasta_length, type: int, default: 100, min: 1, label: "Exclude contigs shorter than (bp)", description: "Excludes contigs from the output FASTA file that are shorter than the specified length in base pairs. Set via the --min_fasta_length flag."}
 resources: {cpu: 16, memory: 32G, runtime: 12h}
 command: |
   {% if not inputs.short_reads and not inputs.long_reads %}{{ fail('Unicycler needs short reads, long reads, or both') }}{% endif %}

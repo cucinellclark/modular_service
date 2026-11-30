@@ -1,0 +1,21 @@
+{
+ "module": "mash_similar_genomes",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:10",
+ "sources": [],
+ "notes": [
+  "no reference/tools/mash/",
+  "no tool sources: drafted from the module descriptor alone"
+ ],
+ "parameters": {
+  "max_hits": {
+   "description": "Returns at most this many of the closest genomes.",
+   "review": ""
+  },
+  "max_pvalue": {
+   "description": "Sets the maximum p-value threshold for filtering results, passed to mash dist via the -v flag. Use this to exclude hits with low statistical significance, though the default 1.0 includes all results.",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

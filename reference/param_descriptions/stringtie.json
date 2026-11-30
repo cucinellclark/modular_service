@@ -1,0 +1,26 @@
+{
+ "module": "stringtie",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:18",
+ "sources": [
+  "stringtie --help",
+  "nf-core stringtie__stringtie meta.yml",
+  "how BV-BRC services call stringtie"
+ ],
+ "notes": [],
+ "parameters": {
+  "estimate_only": {
+   "description": "Restricts StringTie to quantifying only the reference transcripts provided in the annotation file, disabling novel transcript assembly (sets -e). Enable this when you want to quantify known features without predicting new ones.",
+   "review": ""
+  },
+  "strandedness": {
+   "description": "Specifies the library preparation strandedness protocol to ensure correct read orientation during assembly and quantification (sets --rf or --fr). Change this if your RNA-seq library is stranded; leave as unstranded for unstranded libraries.",
+   "enum_help": {
+    "unstranded": "Assumes the library is unstranded, so read orientation does not indicate transcript strand (default behavior).",
+    "rf": "Assumes a stranded library with fr-firststrand protocol, where the read orientation is reverse complement to the transcript strand.",
+    "fr": "Assumes a stranded library with fr-secondstrand protocol, where the read orientation matches the transcript strand."
+   },
+   "review": ""
+  }
+ }
+}

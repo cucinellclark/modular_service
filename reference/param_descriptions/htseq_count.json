@@ -1,0 +1,40 @@
+{
+ "module": "htseq_count",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:07",
+ "sources": [
+  "htseq-count --help",
+  "nf-core htseq__count meta.yml",
+  "how BV-BRC services call htseq-count"
+ ],
+ "notes": [],
+ "parameters": {
+  "stranded": {
+   "description": "Specifies whether the sequencing data is strand-specific using the -s flag. Change this to 'yes' or 'reverse' if the library preparation preserved strand information, otherwise leave as 'no'.",
+   "enum_help": {
+    "no": "Counts reads regardless of their strand orientation relative to the feature.",
+    "yes": "Counts only reads that align to the same strand as the feature.",
+    "reverse": "Counts only reads that align to the opposite strand of the feature."
+   },
+   "review": ""
+  },
+  "feature_type": {
+   "description": "Selects the GTF feature type to count using the -t flag. Change this if your annotation uses a different feature type than 'exon', such as 'gene' or 'CDS'.",
+   "review": ""
+  },
+  "id_attribute": {
+   "description": "Specifies the GTF attribute used as the unique feature ID with the -i flag. Change this if your GTF file uses a different attribute, like 'gene_name', to identify features.",
+   "review": ""
+  },
+  "mode": {
+   "description": "Determines how reads overlapping multiple features are handled using the -m flag. Change this to 'intersection-strict' or 'intersection-nonempty' if you need stricter overlap criteria than the default 'union'.",
+   "enum_help": {
+    "union": "A read counts for a feature if it overlaps it anywhere; reads touching two features are 'ambiguous' (the usual choice).",
+    "intersection-strict": "A read counts for a feature only if every base of the read lies inside that feature.",
+    "intersection-nonempty": "Like intersection-strict, but bases that fall outside every feature are ignored."
+   },
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

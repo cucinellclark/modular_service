@@ -1,0 +1,26 @@
+{
+ "module": "unicycler",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:20",
+ "sources": [
+  "unicycler --help",
+  "nf-core unicycler meta.yml",
+  "how BV-BRC services call unicycler"
+ ],
+ "notes": [],
+ "parameters": {
+  "mode": {
+   "description": "Controls the bridging mode for assembly, balancing contig size against misassembly rates. Set via the --mode flag.",
+   "enum_help": {
+    "conservative": "Produces smaller contigs with the lowest misassembly rate.",
+    "normal": "Produces moderate contig size and misassembly rate.",
+    "bold": "Produces the longest contigs but with a higher misassembly rate."
+   },
+   "review": ""
+  },
+  "min_fasta_length": {
+   "description": "Excludes contigs from the output FASTA file that are shorter than the specified length in base pairs. Set via the --min_fasta_length flag.",
+   "review": ""
+  }
+ }
+}

@@ -12,7 +12,7 @@ outputs:
 parameters:
   - {id: organism, type: string, default: "", pattern: "[A-Za-z_]{0,64}", label: "Organism for point mutations (e.g. Escherichia, Salmonella); empty = none",
      description: "See `amrfinder --list_organisms`"}
-  - {id: plus, type: bool, default: true, label: "Include stress/virulence genes (--plus)"}
+  - {id: plus, type: bool, default: true, label: "Include stress/virulence genes (--plus)", description: "Adds stress and virulence genes to the report. This sets the --plus flag in the amrfinder command."}
 resources: {cpu: 4, memory: 8G, runtime: 1h}
 command: |
   amrfinder -n {{ inputs.contigs | q }} --threads {{ cpu }} -o {{ outputs.hits }} --name {{ inputs.contigs.label | q }}

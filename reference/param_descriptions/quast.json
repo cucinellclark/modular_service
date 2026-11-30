@@ -1,0 +1,17 @@
+{
+ "module": "quast",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:15",
+ "sources": [
+  "quast --help",
+  "nf-core quast meta.yml",
+  "how BV-BRC services call quast"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_contig": {
+   "description": "Sets the minimum length threshold for contigs to be included in the analysis. Contigs shorter than this value are ignored. This sets the --min-contig flag.",
+   "review": ""
+  }
+ }
+}

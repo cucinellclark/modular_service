@@ -259,7 +259,7 @@ def _q(s):
 
 
 def _flow_map(d):
-    return "{" + ", ".join(f"{k}: {_q(v)}" for k, v in d.items()) + "}"
+    return "{" + ", ".join(f"{_q(k)}: {_q(v)}" for k, v in d.items()) + "}"   # keys quoted: no/yes stay strings
 
 
 def _param_lines(lines, pid):
@@ -274,7 +274,13 @@ def _param_lines(lines, pid):
         l = lines[i]
         m = re.match(r"^(\s*)- \{\s*id:\s*([A-Za-z0-9_]+)\s*[,}]", l)
         if m and m.group(2) == pid:
-            return i, i + 1, "flow", m.group(1)
+            j, depth = i, 0                       # a flow entry may span lines: up to where its braces balance
+            while j < len(lines):
+                depth += lines[j].count("{") - lines[j].count("}")
+                j += 1
+                if depth <= 0:
+                    break
+            return i, j, "flow", m.group(1)
         m = re.match(r"^(\s*)- id:\s*([A-Za-z0-9_]+)\s*$", l)
         if m and m.group(2) == pid:
             ind = len(m.group(1)) + 2
@@ -314,10 +320,10 @@ def apply_module(mid, entries, force=False, dry=False):
             continue
         s, end, style, ind = loc
         if style == "flow":
-            line = lines[s]
-            body = line.rstrip()
+            s = end - 1                                         # the entry's last line holds its closing brace
+            body = lines[s].rstrip()
             if not body.endswith("}"):
-                changed.append(f"{pid}: flow entry spans lines, skipped (edit by hand)")
+                changed.append(f"{pid}: could not find the end of its entry, skipped (edit by hand)")
                 continue
             for k in add:                                       # replace existing keys when forcing
                 body = re.sub(r",\s*" + k + r":\s*(\"(?:[^\"\\]|\\.)*\"|\{[^}]*\}|[^,}]*)", "", body)

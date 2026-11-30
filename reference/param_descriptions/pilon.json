@@ -1,0 +1,25 @@
+{
+ "module": "pilon",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:15",
+ "sources": [
+  "pilon --help",
+  "nf-core pilon meta.yml",
+  "how BV-BRC services call pilon"
+ ],
+ "notes": [],
+ "parameters": {
+  "fix": {
+   "description": "Specifies which types of assembly errors Pilon should attempt to correct, passed via the --fix flag. Use this to limit corrections to specific error types or to use the default comprehensive fix.",
+   "enum_help": {
+    "all": "Attempts to fix all supported error types including SNPs, indels, gaps, and local misassemblies.",
+    "snps": "Attempts to fix individual base errors (single nucleotide polymorphisms).",
+    "indels": "Attempts to fix small insertions and deletions.",
+    "gaps": "Attempts to fill gaps in the assembly.",
+    "local": "Attempts to detect and fix local misassemblies.",
+    "bases": "Shorthand for fixing both SNPs and indels, maintained for backward compatibility."
+   },
+   "review": ""
+  }
+ }
+}

@@ -22,6 +22,8 @@ parameters:
     default: default
     label: "Mode"
   - {id: done, type: int, default: 1, description: "already described"}
+  - {id: two_lines, type: enum, enum: ["no", "yes"], default: "no",
+     label: "Spans two lines"}
 resources: {cpu: 1}
 """
 
@@ -43,6 +45,7 @@ class ApplyTests(unittest.TestCase):
             "flow_p": {"description": 'Turns "x" on: a, b {c}'},
             "block_p": {"description": "Speed vs accuracy.", "enum_help": {"default": "Normal.", "fast": "Faster.", "bogus": "x"}},
             "done": {"description": "should not replace"},
+            "two_lines": {"description": "Wrapped.", "enum_help": {"no": "Off.", "yes": "On."}},
             "gone": {"description": "no such parameter"}})
         self.assertTrue(did)
         d = yaml.safe_load(open(os.path.join(self.tmp, "demo.yaml")))
@@ -51,12 +54,14 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(p["block_p"]["enum_help"], {"default": "Normal.", "fast": "Faster."})
         self.assertEqual(p["done"]["description"], "already described")
         self.assertEqual(d["resources"], {"cpu": 1})
+        self.assertEqual(p["two_lines"]["enum_help"], {"no": "Off.", "yes": "On."})   # keys stay strings
+        self.assertEqual(p["two_lines"]["description"], "Wrapped.")
         self.assertTrue(any("gone" in c for c in changed))
         self.assertEqual(dp.todo(d), [])
 
     def test_todo_and_clean(self):
         d = yaml.safe_load(MOD)
-        self.assertEqual([p["id"] for p in dp.todo(d)], ["flow_p", "block_p"])
+        self.assertEqual([p["id"] for p in dp.todo(d)], ["flow_p", "block_p", "two_lines"])
         e, probs = dp._clean(d["parameters"][1], {"description": "x", "enum_help": {"default": "y"}, "uncertain": True})
         self.assertEqual(e["review"], "uncertain")
         self.assertTrue(any("fast" in x for x in probs))

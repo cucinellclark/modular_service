@@ -1,0 +1,16 @@
+{
+ "module": "minced",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:11",
+ "sources": [
+  "minced --help",
+  "how BV-BRC services call minced"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_repeats": {
+   "description": "Sets the minimum number of repeats a CRISPR array must contain to be reported (command-line flag: -minNR). Increase this value to filter out arrays with fewer repeats.",
+   "review": ""
+  }
+ }
+}

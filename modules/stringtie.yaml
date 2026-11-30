@@ -12,8 +12,8 @@ outputs:
   - {id: transcripts, type: annotation.gtf, path: assembled.gtf}
   - {id: gene_abundance, type: table.tsv.expression, path: gene_abund.tab}
 parameters:
-  - {id: estimate_only, type: bool, default: false, label: "Only quantify reference transcripts (-e)"}
-  - {id: strandedness, type: enum, enum: [unstranded, rf, fr], default: unstranded, label: "Library strandedness"}
+  - {id: estimate_only, type: bool, default: false, label: "Only quantify reference transcripts (-e)", description: "Restricts StringTie to quantifying only the reference transcripts provided in the annotation file, disabling novel transcript assembly (sets -e). Enable this when you want to quantify known features without predicting new ones."}
+  - {id: strandedness, type: enum, enum: [unstranded, rf, fr], default: unstranded, label: "Library strandedness", description: "Specifies the library preparation strandedness protocol to ensure correct read orientation during assembly and quantification (sets --rf or --fr). Change this if your RNA-seq library is stranded; leave as unstranded for unstranded libraries.", enum_help: {"unstranded": "Assumes the library is unstranded, so read orientation does not indicate transcript strand (default behavior).", "rf": "Assumes a stranded library with fr-firststrand protocol, where the read orientation is reverse complement to the transcript strand.", "fr": "Assumes a stranded library with fr-secondstrand protocol, where the read orientation matches the transcript strand."}}
 resources: {cpu: 4, memory: 8G, runtime: 4h}
 command: |
   {% if params.estimate_only and not inputs.annotation %}{{ fail('StringTie estimate_only (-e) needs a reference annotation') }}{% endif %}

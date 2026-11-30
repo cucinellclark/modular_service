@@ -1,0 +1,26 @@
+{
+ "module": "blast",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:09:57",
+ "sources": [
+  "blastp --help",
+  "nf-core blast__blastp meta.yml",
+  "how BV-BRC services call blastp"
+ ],
+ "notes": [],
+ "parameters": {
+  "evalue": {
+   "description": "Sets the statistical significance threshold for reporting alignments. Lower values indicate more significant matches. This sets the -evalue flag.",
+   "review": ""
+  },
+  "max_target_seqs": {
+   "description": "Limits the number of subject sequences reported as hits for each query sequence. This sets the -max_target_seqs flag.",
+   "review": ""
+  },
+  "min_identity": {
+   "description": "Keeps only hits with at least this percent identity. Applied to BLAST's table after the search, not a BLAST option.",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

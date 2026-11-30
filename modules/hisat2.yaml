@@ -15,8 +15,8 @@ outputs:
     attributes: {sorted: coordinate, indexed: true}
   - {id: summary, type: report.text, path: summary.txt}
 parameters:
-  - {id: strandedness, type: enum, enum: [unstranded, FR, RF, F, R], default: unstranded, label: "Library strandedness (--rna-strandness)"}
-  - {id: no_spliced_alignment, type: bool, default: false, label: "Disable spliced alignment (prokaryotes)"}
+  - {id: strandedness, type: enum, enum: [unstranded, FR, RF, F, R], default: unstranded, label: "Library strandedness (--rna-strandness)", description: "Strand-specificity of the RNA-seq library (--rna-strandness). Leave unstranded unless the library prep preserved strand; dUTP-based kits are RF (paired) or R (single-end).", enum_help: {"unstranded": "Reads are not strand-specific (the option is not given).", "FR": "Paired-end, read 1 on the transcript strand and read 2 opposite (fr-secondstrand, e.g. Ligation, Standard SOLiD).", "RF": "Paired-end, read 1 opposite the transcript strand (fr-firststrand, e.g. dUTP, NSR, NNSR, Illumina TruSeq Stranded).", "F": "Single-end, reads on the transcript strand.", "R": "Single-end, reads opposite the transcript strand (e.g. dUTP-based protocols)."}}
+  - {id: no_spliced_alignment, type: bool, default: false, label: "Disable spliced alignment (prokaryotes)", description: "Disables spliced alignment, treating the mapping as standard DNA-seq alignment (--no-spliced-alignment). Use this for prokaryotic genomes or when mapping to a transcriptome without introns."}
 resources: {cpu: 8, memory: 16G, runtime: 6h}
 command: |
   hisat2-build -p {{ cpu }} {{ inputs.reference | q }} refidx > hisat2_build.log 2>&1 &&

@@ -12,7 +12,7 @@ outputs:
     type: homology.clusters
     parts: {representatives: clusters.fasta, membership: clusters.fasta.clstr}
 parameters:
-  - {id: identity, type: float, default: 0.9, min: 0.4, max: 1, label: "Sequence identity threshold (-c)"}
+  - {id: identity, type: float, default: 0.9, min: 0.4, max: 1, label: "Sequence identity threshold (-c)", description: "Sets the sequence identity threshold (-c) for clustering. It defines the minimum percentage of identical residues required for sequences to be grouped together, calculated against the shorter sequence's full length."}
 resources: {cpu: 4, memory: 8G, runtime: 4h}
 command: |
   {% set c = params.identity %}

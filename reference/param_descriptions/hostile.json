@@ -1,0 +1,17 @@
+{
+ "module": "hostile",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:06",
+ "sources": [
+  "hostile --help",
+  "nf-core hostile__clean meta.yml",
+  "how BV-BRC services call hostile"
+ ],
+ "notes": [],
+ "parameters": {
+  "index": {
+   "description": "Specifies the Bowtie2 index directory used to identify and remove host reads (e.g., human). Set this to a different index if your sample contains a different host organism or if the default human T2T+HLA index is not appropriate. (Sets --index)",
+   "review": ""
+  }
+ }
+}

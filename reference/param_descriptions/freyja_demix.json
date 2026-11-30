@@ -1,0 +1,22 @@
+{
+ "module": "freyja_demix",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:03",
+ "sources": [
+  "freyja --help",
+  "nf-core freyja__boot meta.yml",
+  "nf-core freyja__demix meta.yml",
+  "how BV-BRC services call freyja"
+ ],
+ "notes": [],
+ "parameters": {
+  "eps": {
+   "description": "Sets the minimum relative abundance threshold for a lineage to be included in the output (--eps). Increase this value to filter out low-abundance lineages that may represent noise.",
+   "review": ""
+  },
+  "covcut": {
+   "description": "Defines the minimum read depth required at a site to be included in the coverage estimate (--covcut). Increase this value to exclude sites with low sequencing depth from the analysis.",
+   "review": ""
+  }
+ }
+}

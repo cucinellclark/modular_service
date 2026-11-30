@@ -12,9 +12,9 @@ outputs:
   - {id: hits, type: homology.hits.tabular, path: hits.tsv,
      description: "outfmt 6: qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen stitle"}
 parameters:
-  - {id: evalue, type: float, default: 0.00001, min: 0, label: "E-value cutoff"}
-  - {id: max_target_seqs, type: int, default: 500, min: 1, label: "Maximum hits per query"}
-  - {id: min_identity, type: float, default: 0, min: 0, max: 100, advanced: true, label: "Minimum % identity (post-filter)"}
+  - {id: evalue, type: float, default: 0.00001, min: 0, label: "E-value cutoff", description: "Sets the statistical significance threshold for reporting alignments. Lower values indicate more significant matches. This sets the -evalue flag."}
+  - {id: max_target_seqs, type: int, default: 500, min: 1, label: "Maximum hits per query", description: "Limits the number of subject sequences reported as hits for each query sequence. This sets the -max_target_seqs flag."}
+  - {id: min_identity, type: float, default: 0, min: 0, max: 100, advanced: true, label: "Minimum % identity (post-filter)", description: "Keeps only hits with at least this percent identity. Applied to BLAST's table after the search, not a BLAST option."}
 resources: {cpu: 8, memory: 8G, runtime: 6h}
 command: |
   {% set qp = inputs.query.attrs.get('alphabet') == 'protein' %}

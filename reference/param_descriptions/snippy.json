@@ -1,0 +1,22 @@
+{
+ "module": "snippy",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:17",
+ "sources": [
+  "snippy --help",
+  "nf-core snippy__core meta.yml",
+  "nf-core snippy__run meta.yml",
+  "how BV-BRC services call snippy"
+ ],
+ "notes": [],
+ "parameters": {
+  "mincov": {
+   "description": "Sets the minimum site depth required to call alleles (--mincov). Increase this value to require higher coverage before a variant is reported, reducing false positives in low-coverage regions.",
+   "review": ""
+  },
+  "minfrac": {
+   "description": "Sets the minimum proportion of reads supporting a variant to be called (--minfrac). A value of 0 enables auto-detection by the tool, while higher values filter out low-frequency alleles.",
+   "review": ""
+  }
+ }
+}

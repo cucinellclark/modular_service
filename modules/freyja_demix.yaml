@@ -13,8 +13,8 @@ outputs:
 parameters:
   - {id: barcodes, type: database, db_type: database.freyja_barcodes, default: freyja_barcodes_csv, label: "Barcode set",
      description: "freyja_barcodes_csv works in the current container (feather barcodes need pyarrow)"}
-  - {id: eps, type: float, default: 0.001, min: 0, max: 1, label: "Minimum lineage abundance (--eps)"}
-  - {id: covcut, type: int, default: 10, min: 0, label: "Depth cutoff for coverage estimate (--covcut)"}
+  - {id: eps, type: float, default: 0.001, min: 0, max: 1, label: "Minimum lineage abundance (--eps)", description: "Sets the minimum relative abundance threshold for a lineage to be included in the output (--eps). Increase this value to filter out low-abundance lineages that may represent noise."}
+  - {id: covcut, type: int, default: 10, min: 0, label: "Depth cutoff for coverage estimate (--covcut)", description: "Defines the minimum read depth required at a site to be included in the coverage estimate (--covcut). Increase this value to exclude sites with low sequencing depth from the analysis."}
 resources: {cpu: 1, memory: 8G, runtime: 1h}
 command: |
   freyja demix {{ inputs.variants | q }} {{ inputs.depths | q }} --output {{ outputs.abundance }}

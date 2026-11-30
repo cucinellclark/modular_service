@@ -1,0 +1,29 @@
+{
+ "module": "fastp",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:00",
+ "sources": [
+  "fastp --help",
+  "nf-core fastp meta.yml",
+  "how BV-BRC services call fastp"
+ ],
+ "notes": [],
+ "parameters": {
+  "qualified_quality_phred": {
+   "description": "Sets the minimum Phred quality score for a base to be considered qualified (-q). Bases below this threshold are treated as unqualified and may trigger trimming or read filtering.",
+   "review": ""
+  },
+  "length_required": {
+   "description": "Sets the minimum length a read must have after trimming to be kept (-l). Reads shorter than this value are discarded.",
+   "review": ""
+  },
+  "detect_adapter_for_pe": {
+   "description": "Enables adapter detection for paired-end reads by analyzing overlaps between R1 and R2 (--detect_adapter_for_pe). This helps identify adapters that are not present in the standard adapter list.",
+   "review": ""
+  },
+  "cut_right": {
+   "description": "Enables sliding-window quality trimming from the 3' end (--cut_right). If a window's mean quality drops below the threshold, the bases in that window and all subsequent bases are trimmed.",
+   "review": ""
+  }
+ }
+}

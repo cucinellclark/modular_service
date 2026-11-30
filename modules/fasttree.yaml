@@ -21,7 +21,12 @@ parameters:
     default: default
     label: "Substitution model"
     description: "default = JC (DNA) / JTT (protein); gtr is DNA-only; wag and lg are protein-only"
-  - {id: gamma, type: bool, default: false, label: "Gamma rate heterogeneity (-gamma)"}
+    enum_help:
+      "default": "Uses the default model: JC for DNA alignments or JTT for protein alignments."
+      "gtr": "Uses the General Time Reversible model, which is restricted to DNA alignments."
+      "wag": "Uses the Whelan-And-Goldman 2001 model, which is restricted to protein alignments."
+      "lg": "Uses the Le-Gascuel 2008 model, which is restricted to protein alignments."
+  - {id: gamma, type: bool, default: false, label: "Gamma rate heterogeneity (-gamma)", description: "Enables gamma rate heterogeneity by rescaling branch lengths to optimize the Gamma20 likelihood after the initial tree optimization. This is controlled by the -gamma command-line flag."}
 
 resources: {cpu: 1, memory: 8G, runtime: 4h}
 

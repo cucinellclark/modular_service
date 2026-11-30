@@ -1,0 +1,29 @@
+{
+ "module": "iqtree2",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:07",
+ "sources": [
+  "iqtree2 --help",
+  "nf-core iqtree meta.yml",
+  "how BV-BRC services call iqtree2"
+ ],
+ "notes": [],
+ "parameters": {
+  "model": {
+   "description": "Specifies the substitution model or model selection strategy (e.g., MFP for ModelFinder Plus, GTR+G). Passed as the -m flag to iqtree2.",
+   "review": ""
+  },
+  "bootstrap": {
+   "description": "Sets the number of ultrafast bootstrap replicates to compute support values. Must be 0 or >= 1000. Passed as the -B flag.",
+   "review": ""
+  },
+  "fast": {
+   "description": "Enables a fast tree search algorithm that resembles FastTree. Passed as the --fast flag.",
+   "review": ""
+  },
+  "seed": {
+   "description": "Sets the random number seed for reproducibility of stochastic processes like bootstrap or tree search. Passed as the --seed flag.",
+   "review": ""
+  }
+ }
+}

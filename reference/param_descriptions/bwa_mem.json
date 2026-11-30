@@ -1,0 +1,18 @@
+{
+ "module": "bwa_mem",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:08:07",
+ "sources": [
+  "bwa --help",
+  "nf-core bwa__index meta.yml",
+  "nf-core bwa__mem meta.yml",
+  "how BV-BRC services call bwa"
+ ],
+ "notes": [],
+ "parameters": {
+  "read_group": {
+   "description": "Sets the read group sample name in the SAM header using the -R flag. Provide a string to add @RG tags; leave empty to omit read group information.",
+   "review": ""
+  }
+ }
+}

@@ -12,7 +12,7 @@ outputs:
   - {id: depth, type: coverage.depth, path: depth.tsv, when: "params.per_position_depth"}
   - {id: stats, type: report.text, path: samtools.stats}
 parameters:
-  - {id: per_position_depth, type: bool, default: false, label: "Also write per-position depth (large for big genomes)"}
+  - {id: per_position_depth, type: bool, default: false, label: "Also write per-position depth (large for big genomes)", description: "When enabled, runs `samtools depth -a` to output read depth at every position, including those with zero coverage. Use this for detailed coverage analysis, but note the output file can be very large for big genomes."}
 resources: {cpu: 2, memory: 4G, runtime: 2h}
 command: |
   samtools coverage {{ inputs.alignment.bam | q }} > {{ outputs.coverage }}

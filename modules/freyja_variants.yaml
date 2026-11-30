@@ -12,7 +12,7 @@ outputs:
   - {id: variants, type: table.tsv.variant_frequencies, path: variants.tsv}
   - {id: depths, type: coverage.depth, path: depths.tsv}
 parameters:
-  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (--minq)"}
+  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (--minq)", description: "Sets the minimum base quality score for variant calling (--minq). Increase this value to exclude low-quality bases from the analysis."}
 resources: {cpu: 1, memory: 4G, runtime: 1h}
 command: |
   cp {{ inputs.reference | q }} ref.fa &&

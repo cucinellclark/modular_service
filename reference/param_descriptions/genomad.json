@@ -1,0 +1,19 @@
+{
+ "module": "genomad",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:04",
+ "sources": [
+  "nf-core genomad__download meta.yml",
+  "nf-core genomad__endtoend meta.yml",
+  "how BV-BRC services call genomad"
+ ],
+ "notes": [
+  "no usable help for genomad (reference/tools/genomad/help.txt missing or a crash)"
+ ],
+ "parameters": {
+  "db": {
+   "description": "Specifies the geNomad database directory containing reference data for classification and annotation. Change this to use a different version or custom database (e.g., genomad_db_1.9).",
+   "review": ""
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "module": "trim_galore",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:19",
+ "sources": [
+  "trim_galore --help",
+  "nf-core trimgalore meta.yml",
+  "how BV-BRC services call trim_galore"
+ ],
+ "notes": [],
+ "parameters": {
+  "quality": {
+   "description": "Sets the minimum Phred quality score (-q) for bases to be retained. Bases with quality below this cutoff are trimmed from the 3' end of reads. Use this to remove low-quality bases that may cause alignment errors.",
+   "review": ""
+  },
+  "length": {
+   "description": "Sets the minimum read length (--length) after trimming. Reads shorter than this value are discarded. Use this to remove very short reads that are unlikely to map uniquely or accurately.",
+   "review": ""
+  }
+ }
+}

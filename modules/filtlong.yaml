@@ -10,9 +10,9 @@ inputs:
 outputs:
   - {id: filtered_reads, type: reads.long, type_from: reads, path: filtered.fastq.gz, attributes: {compression: gzip}}
 parameters:
-  - {id: min_length, type: int, default: 1000, min: 0, label: "Minimum read length (bp)"}
-  - {id: keep_percent, type: float, default: 90, min: 1, max: 100, label: "Keep this % of bases (best reads)"}
-  - {id: target_bases, type: int, default: 0, min: 0, advanced: true, label: "Keep at most this many bases (0 = no limit)"}
+  - {id: min_length, type: int, default: 1000, min: 0, label: "Minimum read length (bp)", description: "Sets the minimum read length threshold (in bp) for filtering. Reads shorter than this value are discarded. This sets the --min_length flag."}
+  - {id: keep_percent, type: float, default: 90, min: 1, max: 100, label: "Keep this % of bases (best reads)", description: "Keeps only the best reads such that they comprise this percentage of the total bases. This sets the --keep_percent flag."}
+  - {id: target_bases, type: int, default: 0, min: 0, advanced: true, label: "Keep at most this many bases (0 = no limit)", description: "Limits the output to the best reads up to this many total bases. If 0, no limit is applied. This sets the --target_bases flag."}
 resources: {cpu: 1, memory: 8G, runtime: 2h}
 command: |
   filtlong --min_length {{ params.min_length }} --keep_percent {{ params.keep_percent }}

@@ -1,0 +1,22 @@
+{
+ "module": "trnascan",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:19",
+ "sources": [
+  "trnascan --help",
+  "nf-core trnascanse meta.yml",
+  "how BV-BRC services call trnascan"
+ ],
+ "notes": [],
+ "parameters": {
+  "mode": {
+   "description": "Selects the search mode for tRNA detection, controlling which covariance models are used. This sets the -B, -A, or -G flag in tRNAscan-SE.",
+   "enum_help": {
+    "bacterial": "Search for bacterial tRNAs using the -B flag.",
+    "archaeal": "Search for archaeal tRNAs using the -A flag.",
+    "general": "Use the general tRNA model including cytosolic tRNAs from all three domains, setting the -G flag."
+   },
+   "review": ""
+  }
+ }
+}

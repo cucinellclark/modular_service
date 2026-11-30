@@ -1,0 +1,38 @@
+{
+ "module": "flye",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:03",
+ "sources": [
+  "flye --help",
+  "nf-core flye meta.yml",
+  "how BV-BRC services call flye"
+ ],
+ "notes": [],
+ "parameters": {
+  "read_mode": {
+   "description": "Selects the Flye mode based on read type and error rate, setting the corresponding command-line flag (e.g., --nano-raw). Use 'auto' to let the system detect the platform, or specify explicitly for corrected or high-quality data.",
+   "enum_help": {
+    "auto": "Automatically selects nano-raw for nanopore reads or pacbio-raw for PacBio reads based on input type.",
+    "nano-raw": "Sets the --nano-raw flag for uncorrected Oxford Nanopore reads with error rates under 20%.",
+    "nano-hq": "Sets the --nano-hq flag for high-quality Oxford Nanopore reads (Guppy5+ SUP or Q20) with error rates under 5%.",
+    "nano-corr": "Sets the --nano-corr flag for Oxford Nanopore reads corrected by other methods with error rates under 3%.",
+    "pacbio-raw": "Sets the --pacbio-raw flag for uncorrected PacBio CLR reads with error rates under 20%.",
+    "pacbio-corr": "Sets the --pacbio-corr flag for PacBio reads corrected by other methods with error rates under 3%.",
+    "pacbio-hifi": "Sets the --pacbio-hifi flag for high-fidelity PacBio reads with error rates under 1%."
+   },
+   "review": ""
+  },
+  "genome_size": {
+   "description": "Provides an estimated genome size (e.g., 5m, 2.6g) to the tool via the --genome-size flag. Leave empty to allow Flye to estimate the size automatically from the reads.",
+   "review": ""
+  },
+  "meta": {
+   "description": "Enables metagenome or uneven coverage assembly mode by adding the --meta flag to the command. Use this when assembling complex communities rather than a single isolate.",
+   "review": ""
+  },
+  "iterations": {
+   "description": "Sets the number of polishing iterations using the -i flag. Increase this value to improve consensus accuracy, or decrease it to speed up processing.",
+   "review": ""
+  }
+ }
+}

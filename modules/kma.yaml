@@ -12,7 +12,7 @@ outputs:
   - {id: consensus, type: sequences.dna.genes, path: kma_out.fsa}
   - {id: alignments, type: report.text, path: kma_out.aln}
 parameters:
-  - {id: db, type: database, db_type: database.kma, default: kma_card, label: "Gene database (kma_card, kma_vfdb)"}
+  - {id: db, type: database, db_type: database.kma, default: kma_card, label: "Gene database (kma_card, kma_vfdb)", description: "Specifies the KMA template database to map reads against, such as CARD for AMR genes or VFDB for virulence factors. This sets the -t_db command-line flag."}
 resources: {cpu: 4, memory: 16G, runtime: 4h}
 command: |
   kma {% if inputs.reads.paired %}-ipe {{ inputs.reads.r1 | q }} {{ inputs.reads.r2 | q }}{% else %}-i {{ inputs.reads | q }}{% endif %}

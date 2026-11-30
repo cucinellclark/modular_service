@@ -1,0 +1,27 @@
+{
+ "module": "minimap2",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:13",
+ "sources": [
+  "minimap2 --help",
+  "nf-core minimap2__align meta.yml",
+  "nf-core minimap2__index meta.yml",
+  "how BV-BRC services call minimap2"
+ ],
+ "notes": [],
+ "parameters": {
+  "preset": {
+   "description": "Selects the alignment preset for read type (sets -x). Use 'auto' to let the system choose based on input type, or manually specify sr, map-ont, map-hifi, map-pb, asm5, or asm20.",
+   "enum_help": {
+    "auto": "Automatically selects sr for short reads, map-ont for Nanopore, or map-pb for PacBio based on input type.",
+    "sr": "Uses preset for genomic short-read mapping.",
+    "map-ont": "Uses preset for Nanopore reads vs reference mapping.",
+    "map-hifi": "Uses preset for PacBio HiFi reads vs reference mapping.",
+    "map-pb": "Uses preset for PacBio CLR reads vs reference mapping.",
+    "asm5": "Uses preset for asm-to-ref mapping with ~0.1% sequence divergence.",
+    "asm20": "Uses preset for asm-to-ref mapping with ~5% sequence divergence."
+   },
+   "review": ""
+  }
+ }
+}

@@ -12,9 +12,9 @@ inputs:
 outputs:
   - {id: variants, type: table.tsv.variant_frequencies, path: variants.tsv}
 parameters:
-  - {id: min_frequency, type: float, default: 0.03, min: 0, max: 1, label: "Minimum variant frequency (-t)"}
-  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (-q)"}
-  - {id: min_depth, type: int, default: 0, min: 0, label: "Minimum depth (-m)"}
+  - {id: min_frequency, type: float, default: 0.03, min: 0, max: 1, label: "Minimum variant frequency (-t)", description: "Sets the minimum variant frequency threshold (0-1) to call variants, passed as -t. Increase this value to filter out low-frequency noise and only report variants present at a higher proportion of reads."}
+  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (-q)", description: "Sets the minimum base quality score threshold to count a base towards variant calling, passed as -q. Increase this value to exclude low-quality bases that might cause false positive variant calls."}
+  - {id: min_depth, type: int, default: 0, min: 0, label: "Minimum depth (-m)", description: "Sets the minimum read depth required at a position to call a variant, passed as -m. Increase this value to ensure variants are only reported where there is sufficient sequencing coverage."}
 resources: {cpu: 1, memory: 4G, runtime: 1h}
 command: |
   cp {{ inputs.reference | q }} ref.fa &&

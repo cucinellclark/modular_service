@@ -1,0 +1,21 @@
+{
+ "module": "kraken2",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:10",
+ "sources": [
+  "kraken2 --help",
+  "nf-core kraken2__kraken2 meta.yml",
+  "how BV-BRC services call kraken2"
+ ],
+ "notes": [],
+ "parameters": {
+  "confidence": {
+   "description": "Sets the minimum confidence score required for a taxonomic assignment (kraken2 --confidence). Increase this value to reduce false positives by requiring more evidence for a classification.",
+   "review": ""
+  },
+  "save_read_classifications": {
+   "description": "Enables writing per-read taxonomic assignments to the classified output file (kraken2 --output). Enable this when you need to inspect which specific reads were assigned to which taxa.",
+   "review": ""
+  }
+ }
+}

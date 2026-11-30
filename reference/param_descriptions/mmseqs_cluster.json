@@ -1,0 +1,22 @@
+{
+ "module": "mmseqs_cluster",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:13",
+ "sources": [
+  "mmseqs --help",
+  "nf-core mmseqs__createdb meta.yml",
+  "nf-core mmseqs__easycluster meta.yml",
+  "how BV-BRC services call mmseqs"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_seq_id": {
+   "description": "Sets the minimum sequence identity threshold for clustering (--min-seq-id). Increase this value to require higher similarity for sequences to be grouped into the same cluster.",
+   "review": ""
+  },
+  "coverage": {
+   "description": "Sets the minimum alignment coverage fraction for clustering (-c). Increase this value to require a larger portion of the sequences to be aligned for them to be considered similar.",
+   "review": ""
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "module": "spades",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:19",
+ "sources": [
+  "spades --help",
+  "nf-core spades meta.yml",
+  "how BV-BRC services call spades"
+ ],
+ "notes": [],
+ "parameters": {
+  "mode": {
+   "description": "Selects the assembly pipeline mode. Use 'isolate' for high-coverage bacterial isolates, 'meta' for metagenomes, 'sc' for single-cell data, 'plasmid' for plasmid detection, or 'rnaviral' for RNA virus assembly. Sets the --isolate, --meta, --sc, --plasmid, or --rnaviral flag.",
+   "enum_help": {
+    "isolate": "Runs the standard pipeline for high-coverage isolate data, recommended for bacterial isolates.",
+    "careful": "Runs the standard pipeline but tries to reduce mismatches and short indels.",
+    "meta": "Runs metaSPAdes for metagenomic data, which requires exactly one paired-end library.",
+    "plasmid": "Runs the plasmidSPAdes pipeline specifically for plasmid detection.",
+    "rnaviral": "Enables the virus assembly module from RNA-Seq data for RNA virus assembly.",
+    "sc": "Runs the pipeline for MDA (single-cell) data, which is required for single-cell assemblies.",
+    "default": "No mode flag: SPAdes' standard multi-cell pipeline."
+   },
+   "review": ""
+  },
+  "kmers": {
+   "description": "Specifies the k-mer sizes to use for assembly. Provide a comma-separated list of odd integers or 'auto' to let SPAdes choose. Sets the -k flag.",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

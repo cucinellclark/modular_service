@@ -1,0 +1,18 @@
+{
+ "module": "amrfinder",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:09:56",
+ "sources": [
+  "amrfinder --help",
+  "nf-core amrfinderplus__run meta.yml",
+  "nf-core amrfinderplus__update meta.yml",
+  "how BV-BRC services call amrfinder"
+ ],
+ "notes": [],
+ "parameters": {
+  "plus": {
+   "description": "Adds stress and virulence genes to the report. This sets the --plus flag in the amrfinder command.",
+   "review": ""
+  }
+ }
+}

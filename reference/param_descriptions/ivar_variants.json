@@ -1,0 +1,23 @@
+{
+ "module": "ivar_variants",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:09",
+ "sources": [
+  "ivar --help"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_frequency": {
+   "description": "Sets the minimum variant frequency threshold (0-1) to call variants, passed as -t. Increase this value to filter out low-frequency noise and only report variants present at a higher proportion of reads.",
+   "review": ""
+  },
+  "min_quality": {
+   "description": "Sets the minimum base quality score threshold to count a base towards variant calling, passed as -q. Increase this value to exclude low-quality bases that might cause false positive variant calls.",
+   "review": ""
+  },
+  "min_depth": {
+   "description": "Sets the minimum read depth required at a position to call a variant, passed as -m. Increase this value to ensure variants are only reported where there is sufficient sequencing coverage.",
+   "review": ""
+  }
+ }
+}

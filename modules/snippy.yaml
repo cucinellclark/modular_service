@@ -18,8 +18,8 @@ outputs:
     attributes: {sorted: coordinate, indexed: true}
   - {id: report, type: report.html, path: out/snps.html}
 parameters:
-  - {id: mincov, type: int, default: 10, min: 1, label: "Minimum coverage"}
-  - {id: minfrac, type: float, default: 0.0, min: 0, max: 1, label: "Minimum allele fraction (0 = auto)"}
+  - {id: mincov, type: int, default: 10, min: 1, label: "Minimum coverage", description: "Sets the minimum site depth required to call alleles (--mincov). Increase this value to require higher coverage before a variant is reported, reducing false positives in low-coverage regions."}
+  - {id: minfrac, type: float, default: 0.0, min: 0, max: 1, label: "Minimum allele fraction (0 = auto)", description: "Sets the minimum proportion of reads supporting a variant to be called (--minfrac). A value of 0 enables auto-detection by the tool, while higher values filter out low-frequency alleles."}
 resources: {cpu: 8, memory: 16G, runtime: 4h}
 command: |
   snippy --cpus {{ cpu }} --ram {{ memory_gb | int }} --outdir out --ref {{ inputs.reference | q }}

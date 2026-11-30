@@ -11,8 +11,8 @@ inputs:
 outputs:
   - {id: variants, type: variants.vcf, path: freebayes.vcf, attributes: {compression: none}}
 parameters:
-  - {id: ploidy, type: int, default: 1, min: 1, max: 8, label: "Ploidy (-p)"}
-  - {id: min_alternate_fraction, type: float, default: 0.05, min: 0, max: 1, advanced: true, label: "Min alternate allele fraction (-F)"}
+  - {id: ploidy, type: int, default: 1, min: 1, max: 8, label: "Ploidy (-p)", description: "Sets the default ploidy for the analysis to N (command-line flag: -p). Use this when analyzing polyploid organisms or pooled samples with a known number of genome copies."}
+  - {id: min_alternate_fraction, type: float, default: 0.05, min: 0, max: 1, advanced: true, label: "Min alternate allele fraction (-F)", description: "Requires at least this fraction of observations supporting an alternate allele within a single individual to evaluate the position (command-line flag: -F). Adjust this to filter out low-frequency variants or noise in sequencing data."}
 resources: {cpu: 1, memory: 8G, runtime: 6h}
 command: |
   cp {{ inputs.reference | q }} ref.fa && samtools faidx ref.fa &&

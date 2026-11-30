@@ -1,0 +1,26 @@
+{
+ "module": "mmseqs_search",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:14",
+ "sources": [
+  "mmseqs --help",
+  "nf-core mmseqs__createdb meta.yml",
+  "nf-core mmseqs__easycluster meta.yml",
+  "how BV-BRC services call mmseqs"
+ ],
+ "notes": [],
+ "parameters": {
+  "sensitivity": {
+   "description": "Controls the search sensitivity and speed, where lower values are faster and higher values are more sensitive (range 1.0 to 7.5). Set this to detect distant homologs by increasing the value, or to speed up searches by decreasing it (-s).",
+   "review": ""
+  },
+  "evalue": {
+   "description": "Filters results to include only matches with an E-value below the specified threshold. Lower values provide stricter significance cutoffs for reported alignments (-e).",
+   "review": ""
+  },
+  "min_seq_id": {
+   "description": "Filters results to include only matches with a sequence identity greater than or equal to the specified fraction (0.0 to 1.0). Increase this to require higher similarity between query and target sequences (--min-seq-id).",
+   "review": ""
+  }
+ }
+}

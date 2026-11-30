@@ -14,7 +14,7 @@ outputs:
   - {id: report, type: report.html, path: multiqc/multiqc_report.html}
   - {id: data, type: report.text, path: multiqc/multiqc_report_data/multiqc_general_stats.txt, required: false}
 parameters:
-  - {id: title, type: string, default: "Modular pipeline QC", pattern: "[A-Za-z0-9 _.,()-]{1,80}", label: "Report title"}
+  - {id: title, type: string, default: "Modular pipeline QC", pattern: "[A-Za-z0-9 _.,()-]{1,80}", label: "Report title", description: "Sets the report title displayed in the HTML output (--title). It also influences the output filename, which is pinned to 'multiqc_report.html' via the -n flag."}
 resources: {cpu: 1, memory: 4G, runtime: 1h}
 command: |
   mkdir -p qc

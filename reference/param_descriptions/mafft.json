@@ -1,0 +1,27 @@
+{
+ "module": "mafft",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:11",
+ "sources": [
+  "mafft --help",
+  "nf-core mafft__align meta.yml",
+  "how BV-BRC services call mafft"
+ ],
+ "notes": [],
+ "parameters": {
+  "strategy": {
+   "description": "Selects the alignment algorithm and parameters via the corresponding command-line flag. Use 'auto' to let MAFFT choose based on data size, or specific strategies for speed vs. accuracy trade-offs.",
+   "enum_help": {
+    "auto": "Automatically selects the best strategy based on the number and length of input sequences.",
+    "fftns1": "Uses fast Fourier transform with one round of tree iteration (--retree 1 --maxiterate 0) for speed.",
+    "fftns2": "Uses fast Fourier transform with two rounds of tree iteration (--retree 2 --maxiterate 0) for moderate accuracy.",
+    "fftnsi": "Uses fast Fourier transform with iterative refinement (--retree 2 --maxiterate 2) for improved accuracy.",
+    "einsi": "E-INS-i (--genafpair --ep 0 --maxiterate 1000): accurate, for sequences with long unalignable regions; slow, best for up to a few hundred sequences.",
+    "linsi": "L-INS-i (--localpair --maxiterate 1000): the most accurate, for sequences with one alignable domain; slow, best for up to a few hundred sequences.",
+    "ginsi": "G-INS-i (--globalpair --maxiterate 1000): accurate, for sequences of similar length aligned end to end; slow, best for up to a few hundred sequences."
+   },
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

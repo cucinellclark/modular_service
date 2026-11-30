@@ -1,0 +1,17 @@
+{
+ "module": "mlst",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:12",
+ "sources": [
+  "mlst --help",
+  "nf-core mlst meta.yml",
+  "how BV-BRC services call mlst"
+ ],
+ "notes": [],
+ "parameters": {
+  "scheme": {
+   "description": "Forces the MLST scheme to use instead of auto-detecting. Leave empty to let the tool determine the scheme automatically based on the input contigs (sets --scheme).",
+   "review": ""
+  }
+ }
+}

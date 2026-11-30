@@ -15,7 +15,7 @@ outputs:
   - {id: virus_proteins, type: sequences.protein, path: out/genome_summary/genome_virus_proteins.faa}
   - {id: summary, type: report.json, path: out/genome_summary/genome_summary.json}
 parameters:
-  - {id: db, type: database, db_type: database.genomad, default: genomad_db_1.9, label: "geNomad database"}
+  - {id: db, type: database, db_type: database.genomad, default: genomad_db_1.9, label: "geNomad database", description: "Specifies the geNomad database directory containing reference data for classification and annotation. Change this to use a different version or custom database (e.g., genomad_db_1.9)."}
   - id: filtering
     type: enum
     enum: [default, conservative, relaxed]

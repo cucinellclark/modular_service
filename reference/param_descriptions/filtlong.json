@@ -1,0 +1,25 @@
+{
+ "module": "filtlong",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:01",
+ "sources": [
+  "filtlong --help",
+  "nf-core filtlong meta.yml",
+  "how BV-BRC services call filtlong"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_length": {
+   "description": "Sets the minimum read length threshold (in bp) for filtering. Reads shorter than this value are discarded. This sets the --min_length flag.",
+   "review": ""
+  },
+  "keep_percent": {
+   "description": "Keeps only the best reads such that they comprise this percentage of the total bases. This sets the --keep_percent flag.",
+   "review": ""
+  },
+  "target_bases": {
+   "description": "Limits the output to the best reads up to this many total bases. If 0, no limit is applied. This sets the --target_bases flag.",
+   "review": ""
+  }
+ }
+}

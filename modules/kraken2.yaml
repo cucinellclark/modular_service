@@ -14,8 +14,8 @@ outputs:
 parameters:
   - {id: db, type: database, db_type: database.kraken2, default: kraken2_std, label: "Kraken2 database",
      description: "kraken2_brc (BV-BRC, 150 GB RAM, kraken_db partition), kraken2_std (80 GB), kraken2_silva / kraken2_greengenes (16S, 8 GB)"}
-  - {id: confidence, type: float, default: 0.0, min: 0, max: 1, label: "Confidence threshold"}
-  - {id: save_read_classifications, type: bool, default: false, label: "Save per-read classifications"}
+  - {id: confidence, type: float, default: 0.0, min: 0, max: 1, label: "Confidence threshold", description: "Sets the minimum confidence score required for a taxonomic assignment (kraken2 --confidence). Increase this value to reduce false positives by requiring more evidence for a classification."}
+  - {id: save_read_classifications, type: bool, default: false, label: "Save per-read classifications", description: "Enables writing per-read taxonomic assignments to the classified output file (kraken2 --output). Enable this when you need to inspect which specific reads were assigned to which taxa."}
 resources: {cpu: 8, memory: 16G, runtime: 4h}
 command: |
   kraken2 --db {{ dbs.db | q }} --threads {{ cpu }} --confidence {{ params.confidence }}

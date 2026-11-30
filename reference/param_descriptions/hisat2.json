@@ -1,0 +1,30 @@
+{
+ "module": "hisat2",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:05",
+ "sources": [
+  "hisat2 --help",
+  "nf-core hisat2__align meta.yml",
+  "nf-core hisat2__build meta.yml",
+  "how BV-BRC services call hisat2"
+ ],
+ "notes": [],
+ "parameters": {
+  "strandedness": {
+   "description": "Strand-specificity of the RNA-seq library (--rna-strandness). Leave unstranded unless the library prep preserved strand; dUTP-based kits are RF (paired) or R (single-end).",
+   "enum_help": {
+    "unstranded": "Reads are not strand-specific (the option is not given).",
+    "FR": "Paired-end, read 1 on the transcript strand and read 2 opposite (fr-secondstrand, e.g. Ligation, Standard SOLiD).",
+    "RF": "Paired-end, read 1 opposite the transcript strand (fr-firststrand, e.g. dUTP, NSR, NNSR, Illumina TruSeq Stranded).",
+    "F": "Single-end, reads on the transcript strand.",
+    "R": "Single-end, reads opposite the transcript strand (e.g. dUTP-based protocols)."
+   },
+   "review": ""
+  },
+  "no_spliced_alignment": {
+   "description": "Disables spliced alignment, treating the mapping as standard DNA-seq alignment (--no-spliced-alignment). Use this for prokaryotic genomes or when mapping to a transcriptome without introns.",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

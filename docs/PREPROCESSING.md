@@ -18,7 +18,7 @@ Steps run in rough order of cost and value.
 | P5 fixtures | **done** | `tests/fixtures/fetch_fixtures.py` | `tests/fixtures/data/` |
 | P6 database registry | **done 2026-11-03**: 35 entries (9 verified, 24 unverified, 2 missing) | — | `resources/databases.yaml` |
 | P7 type mapping | **done 2026-11-03**: 125 types, 54 formats, 16 converters | `tools/check_types.py` | `types/types.yaml`, `types/wstypes.yaml`, `reference/types_coverage.md` |
-| P8 parameter help | **script ready 2026-11-29** (16/106 parameters described) | `tools/describe_params.py` (LLM drafts: Qwen3.6-35B-A3B on mango:8004; `draft` -> review -> `apply`) | `reference/param_descriptions/<module>.json` (drafts), then `description` / `enum_help` in `modules/*.yaml` |
+| P8 parameter help | **done 2026-11-29**: 106/106 parameters described, 19/20 enums with per-choice help (drafted by Qwen3.6-35B-A3B, reviewed and corrected) | `tools/describe_params.py` (LLM drafts: Qwen3.6-35B-A3B on mango:8004; `draft` -> review -> `apply`) | `reference/param_descriptions/<module>.json` (drafts), then `description` / `enum_help` in `modules/*.yaml` |
 
 Combined table: [`reference/tools/SUMMARY.md`](../reference/tools/SUMMARY.md)
 (`tools/build_tool_summary.py`). The tool list and per-tool overrides

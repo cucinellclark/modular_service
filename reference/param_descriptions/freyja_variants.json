@@ -1,0 +1,18 @@
+{
+ "module": "freyja_variants",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:03",
+ "sources": [
+  "freyja --help",
+  "nf-core freyja__boot meta.yml",
+  "nf-core freyja__demix meta.yml",
+  "how BV-BRC services call freyja"
+ ],
+ "notes": [],
+ "parameters": {
+  "min_quality": {
+   "description": "Sets the minimum base quality score for variant calling (--minq). Increase this value to exclude low-quality bases from the analysis.",
+   "review": ""
+  }
+ }
+}

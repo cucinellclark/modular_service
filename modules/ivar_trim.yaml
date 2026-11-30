@@ -14,10 +14,10 @@ outputs:
     attributes: {sorted: coordinate, indexed: true}
   - {id: log, type: report.text, path: ivar_trim.log}
 parameters:
-  - {id: primers, type: database, db_type: database.primer_scheme, default: artic_v4.1, label: "Primer scheme"}
-  - {id: min_length, type: int, default: 30, min: 1, label: "Minimum read length after trimming (-m)"}
-  - {id: min_quality, type: int, default: 20, min: 0, label: "Sliding-window quality threshold (-q)"}
-  - {id: include_no_primer, type: bool, default: true, label: "Keep reads without a primer (-e; needed for tagmentation libraries)"}
+  - {id: primers, type: database, db_type: database.primer_scheme, default: artic_v4.1, label: "Primer scheme", description: "Specifies the BED file containing primer sequences and positions for trimming. If omitted, only quality trimming is performed. The tool uses the selected primer scheme database entry."}
+  - {id: min_length, type: int, default: 30, min: 1, label: "Minimum read length after trimming (-m)", description: "Sets the minimum length of a read to retain after primer and quality trimming. Reads shorter than this value are discarded. Corresponds to the -m flag."}
+  - {id: min_quality, type: int, default: 20, min: 0, label: "Sliding-window quality threshold (-q)", description: "Defines the minimum quality threshold for the sliding window to pass during quality trimming. Lower quality regions are soft-clipped. Corresponds to the -q flag."}
+  - {id: include_no_primer, type: bool, default: true, label: "Keep reads without a primer (-e; needed for tagmentation libraries)", description: "When enabled, keeps reads that do not contain any primer sequences. By default, such reads are excluded. Corresponds to the -e flag."}
 resources: {cpu: 2, memory: 4G, runtime: 2h}
 command: |
   ivar trim -i {{ inputs.alignment.bam | q }} -b {{ db_files.primers.bed | q }} -p trimmed

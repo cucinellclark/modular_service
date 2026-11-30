@@ -1,0 +1,27 @@
+{
+ "module": "ivar_trim",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:08",
+ "sources": [
+  "ivar --help"
+ ],
+ "notes": [],
+ "parameters": {
+  "primers": {
+   "description": "Specifies the BED file containing primer sequences and positions for trimming. If omitted, only quality trimming is performed. The tool uses the selected primer scheme database entry.",
+   "review": ""
+  },
+  "min_length": {
+   "description": "Sets the minimum length of a read to retain after primer and quality trimming. Reads shorter than this value are discarded. Corresponds to the -m flag.",
+   "review": ""
+  },
+  "min_quality": {
+   "description": "Defines the minimum quality threshold for the sliding window to pass during quality trimming. Lower quality regions are soft-clipped. Corresponds to the -q flag.",
+   "review": ""
+  },
+  "include_no_primer": {
+   "description": "When enabled, keeps reads that do not contain any primer sequences. By default, such reads are excluded. Corresponds to the -e flag.",
+   "review": ""
+  }
+ }
+}

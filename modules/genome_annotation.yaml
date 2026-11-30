@@ -53,11 +53,21 @@ parameters:
     default: 11
     label: "Genetic code"
     description: "11 for most bacteria and archaea; 4 for Mycoplasma/Spiroplasma; 25 for candidate division SR1/Gracilibacteria"
+    enum_help:
+      "11": "The bacterial, archaeal and plant plastid code (the default for most prokaryotes)."
+      "4": "Uses the genetic code for Mycoplasma and Spiroplasma species."
+      "25": "Uses the genetic code for candidate division SR1 and Gracilibacteria."
+      "1": "The standard genetic code."
   - id: domain
     type: enum
     enum: [auto, Bacteria, Archaea]
     default: auto
     label: "Domain"
+    description: "Specifies the biological domain of the organism to guide annotation logic. Change this to explicitly set Bacteria or Archaea if automatic detection is unreliable or to enforce a specific domain."
+    enum_help:
+      "auto": "Automatically detects the domain based on the input sequence characteristics."
+      "Bacteria": "Forces the annotation pipeline to treat the genome as bacterial."
+      "Archaea": "Forces the annotation pipeline to treat the genome as archaeal."
 
 resources: {cpu: 8, memory: 100G, runtime: 4h}   # informational: the BV-BRC service schedules its own job
 

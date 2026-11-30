@@ -1,0 +1,27 @@
+{
+ "module": "fasttree",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:08:08",
+ "sources": [
+  "fasttree --help",
+  "nf-core fasttree meta.yml",
+  "how BV-BRC services call fasttree"
+ ],
+ "notes": [],
+ "parameters": {
+  "model": {
+   "description": "Selects the substitution model for the phylogenetic analysis. Use 'gtr' for DNA alignments, 'wag' or 'lg' for protein alignments, or 'default' to let FastTree choose JC (DNA) or JTT (protein) automatically.",
+   "enum_help": {
+    "default": "Uses the default model: JC for DNA alignments or JTT for protein alignments.",
+    "gtr": "Uses the General Time Reversible model, which is restricted to DNA alignments.",
+    "wag": "Uses the Whelan-And-Goldman 2001 model, which is restricted to protein alignments.",
+    "lg": "Uses the Le-Gascuel 2008 model, which is restricted to protein alignments."
+   },
+   "review": ""
+  },
+  "gamma": {
+   "description": "Enables gamma rate heterogeneity by rescaling branch lengths to optimize the Gamma20 likelihood after the initial tree optimization. This is controlled by the -gamma command-line flag.",
+   "review": ""
+  }
+ }
+}

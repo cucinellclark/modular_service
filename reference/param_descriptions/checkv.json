@@ -1,0 +1,17 @@
+{
+ "module": "checkv",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:09:58",
+ "sources": [
+  "checkv --help",
+  "nf-core checkv__endtoend meta.yml",
+  "how BV-BRC services call checkv"
+ ],
+ "notes": [],
+ "parameters": {
+  "db": {
+   "description": "Specifies the path to the CheckV reference database used for identifying viral markers and estimating genome quality (sets -d). Change this if you need to use a different version or custom database.",
+   "review": ""
+  }
+ }
+}

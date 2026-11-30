@@ -17,8 +17,8 @@ outputs:
   - {id: report, type: report.text, path: out/reads_1.fastq.gz_trimming_report.txt, when: "inputs.reads.paired"}
   - {id: report_single, type: report.text, path: out/reads.fastq.gz_trimming_report.txt, when: "not inputs.reads.paired"}
 parameters:
-  - {id: quality, type: int, default: 20, min: 0, max: 60, label: "Quality cutoff (-q)"}
-  - {id: length, type: int, default: 20, min: 1, label: "Minimum read length"}
+  - {id: quality, type: int, default: 20, min: 0, max: 60, label: "Quality cutoff (-q)", description: "Sets the minimum Phred quality score (-q) for bases to be retained. Bases with quality below this cutoff are trimmed from the 3' end of reads. Use this to remove low-quality bases that may cause alignment errors."}
+  - {id: length, type: int, default: 20, min: 1, label: "Minimum read length", description: "Sets the minimum read length (--length) after trimming. Reads shorter than this value are discarded. Use this to remove very short reads that are unlikely to map uniquely or accurately."}
 resources: {cpu: 4, memory: 8G, runtime: 4h}
 command: |
   {% if inputs.reads.type == 'reads.short.interleaved' %}{{ fail('trim_galore needs paired (two files) or single-end reads, not interleaved') }}{% endif %}

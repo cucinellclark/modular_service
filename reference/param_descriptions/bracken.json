@@ -1,0 +1,38 @@
+{
+ "module": "bracken",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:09:59",
+ "sources": [
+  "bracken --help",
+  "nf-core bracken__bracken meta.yml",
+  "how BV-BRC services call bracken"
+ ],
+ "notes": [],
+ "parameters": {
+  "db": {
+   "description": "Specifies the Kraken2 database directory used for abundance re-estimation. It must match the database used in the preceding Kraken2 classification step. This sets the -d flag in the underlying tool invocation.",
+   "review": ""
+  },
+  "read_length": {
+   "description": "Sets the read length (in base pairs) to select the appropriate k-mer distribution file from the database. This corresponds to the -r flag and ensures the correct statistical model is used for the estimation.",
+   "review": ""
+  },
+  "level": {
+   "description": "Selects the taxonomic rank at which to re-estimate abundances. Valid options correspond to standard taxonomic ranks. This sets the -l flag in the tool command.",
+   "enum_help": {
+    "S": "Re-estimate abundances at the species level.",
+    "G": "Re-estimate abundances at the genus level.",
+    "F": "Re-estimate abundances at the family level.",
+    "O": "Re-estimate abundances at the order level.",
+    "C": "Re-estimate abundances at the class level.",
+    "P": "Re-estimate abundances at the phylum level.",
+    "D": "Re-estimate abundances at the domain level."
+   },
+   "review": ""
+  },
+  "threshold": {
+   "description": "Sets the minimum number of reads required at a node before re-estimation is performed for that node. Nodes with fewer reads are skipped. This sets the -t flag in the tool command.",
+   "review": ""
+  }
+ }
+}

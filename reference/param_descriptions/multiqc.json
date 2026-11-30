@@ -1,0 +1,18 @@
+{
+ "module": "multiqc",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:13",
+ "sources": [
+  "nf-core multiqc meta.yml",
+  "how BV-BRC services call multiqc"
+ ],
+ "notes": [
+  "no usable help for multiqc (reference/tools/multiqc/help.txt missing or a crash)"
+ ],
+ "parameters": {
+  "title": {
+   "description": "Sets the report title displayed in the HTML output (--title). It also influences the output filename, which is pinned to 'multiqc_report.html' via the -n flag.",
+   "review": ""
+  }
+ }
+}

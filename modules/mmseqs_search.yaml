@@ -11,9 +11,9 @@ inputs:
 outputs:
   - {id: hits, type: homology.hits.tabular, path: hits.m8}
 parameters:
-  - {id: sensitivity, type: float, default: 5.7, min: 1, max: 7.5, label: "Sensitivity (-s)"}
-  - {id: evalue, type: float, default: 0.001, min: 0, label: "E-value cutoff"}
-  - {id: min_seq_id, type: float, default: 0, min: 0, max: 1, label: "Minimum sequence identity"}
+  - {id: sensitivity, type: float, default: 5.7, min: 1, max: 7.5, label: "Sensitivity (-s)", description: "Controls the search sensitivity and speed, where lower values are faster and higher values are more sensitive (range 1.0 to 7.5). Set this to detect distant homologs by increasing the value, or to speed up searches by decreasing it (-s)."}
+  - {id: evalue, type: float, default: 0.001, min: 0, label: "E-value cutoff", description: "Filters results to include only matches with an E-value below the specified threshold. Lower values provide stricter significance cutoffs for reported alignments (-e)."}
+  - {id: min_seq_id, type: float, default: 0, min: 0, max: 1, label: "Minimum sequence identity", description: "Filters results to include only matches with a sequence identity greater than or equal to the specified fraction (0.0 to 1.0). Increase this to require higher similarity between query and target sequences (--min-seq-id)."}
 resources: {cpu: 8, memory: 16G, runtime: 6h}
 command: |
   mmseqs easy-search {{ inputs.query | q }} {{ inputs.target | q }} {{ outputs.hits }} "$TMPDIR/mmseqs"

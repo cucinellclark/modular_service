@@ -1,0 +1,17 @@
+{
+ "module": "vigor4",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:25",
+ "sources": [
+  "vigor4 --help",
+  "how BV-BRC services call vigor4"
+ ],
+ "notes": [],
+ "parameters": {
+  "reference_db": {
+   "description": "The VIGOR4 reference database for the virus being annotated (-d); pick the one named for your virus or its genus/family (e.g. sarscov2_db, flua_db, dengue_txid12637_db).",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

@@ -1,0 +1,32 @@
+{
+ "module": "genome_annotation",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:05",
+ "sources": [],
+ "notes": [
+  "no app_specs/GenomeAnnotation.json",
+  "no tool sources: drafted from the module descriptor alone"
+ ],
+ "parameters": {
+  "code": {
+   "description": "Specifies the genetic code used for translation during gene calling. Change this if the organism uses a non-standard code, such as Mycoplasma (4) or SR1/Gracilibacteria (25).",
+   "enum_help": {
+    "11": "The bacterial, archaeal and plant plastid code (the default for most prokaryotes).",
+    "4": "Uses the genetic code for Mycoplasma and Spiroplasma species.",
+    "25": "Uses the genetic code for candidate division SR1 and Gracilibacteria.",
+    "1": "The standard genetic code."
+   },
+   "review": ""
+  },
+  "domain": {
+   "description": "Specifies the biological domain of the organism to guide annotation logic. Change this to explicitly set Bacteria or Archaea if automatic detection is unreliable or to enforce a specific domain.",
+   "enum_help": {
+    "auto": "Automatically detects the domain based on the input sequence characteristics.",
+    "Bacteria": "Forces the annotation pipeline to treat the genome as bacterial.",
+    "Archaea": "Forces the annotation pipeline to treat the genome as archaeal."
+   },
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}

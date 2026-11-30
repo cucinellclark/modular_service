@@ -1,0 +1,26 @@
+{
+ "module": "megahit",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:11",
+ "sources": [
+  "megahit --help",
+  "nf-core megahit meta.yml",
+  "how BV-BRC services call megahit"
+ ],
+ "notes": [],
+ "parameters": {
+  "preset": {
+   "description": "Overrides a group of assembly parameters to optimize for specific dataset types. Sets the --presets flag when not 'default'.",
+   "enum_help": {
+    "default": "Uses MEGAHIT's built-in default parameter settings.",
+    "meta-sensitive": "Enables sensitive mode with lower min-count and extended k-mer list for complex metagenomes.",
+    "meta-large": "Optimizes for large, complex metagenomes like soil by adjusting k-mer min/max/step values."
+   },
+   "review": ""
+  },
+  "min_contig_len": {
+   "description": "Filters the output to only include contigs with length greater than or equal to this value. Sets the --min-contig-len flag.",
+   "review": ""
+  }
+ }
+}

@@ -27,7 +27,7 @@ outputs:
   - {id: icarus, type: report.html, path: quast/icarus.html}
 
 parameters:
-  - {id: min_contig, type: int, default: 500, min: 0, label: "Ignore contigs shorter than (bp)"}
+  - {id: min_contig, type: int, default: 500, min: 0, label: "Ignore contigs shorter than (bp)", description: "Sets the minimum length threshold for contigs to be included in the analysis. Contigs shorter than this value are ignored. This sets the --min-contig flag."}
 
 resources: {cpu: 4, memory: 8G, runtime: 1h}
 

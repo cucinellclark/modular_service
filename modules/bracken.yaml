@@ -13,10 +13,10 @@ outputs:
   - {id: abundance, type: table.tsv.taxon_abundance, path: bracken.tsv}
   - {id: report, type: taxonomy.kraken.report, path: bracken_report.txt}
 parameters:
-  - {id: db, type: database, db_type: database.kraken2, default: kraken2_std, label: "Kraken2 database (same as the Kraken2 step)"}
-  - {id: read_length, type: int, default: 100, min: 1, label: "Read length of the database kmer_distrib file"}
-  - {id: level, type: enum, enum: [S, G, F, O, C, P, D], default: S, label: "Taxonomic level"}
-  - {id: threshold, type: int, default: 0, min: 0, label: "Minimum reads for re-estimation"}
+  - {id: db, type: database, db_type: database.kraken2, default: kraken2_std, label: "Kraken2 database (same as the Kraken2 step)", description: "Specifies the Kraken2 database directory used for abundance re-estimation. It must match the database used in the preceding Kraken2 classification step. This sets the -d flag in the underlying tool invocation."}
+  - {id: read_length, type: int, default: 100, min: 1, label: "Read length of the database kmer_distrib file", description: "Sets the read length (in base pairs) to select the appropriate k-mer distribution file from the database. This corresponds to the -r flag and ensures the correct statistical model is used for the estimation."}
+  - {id: level, type: enum, enum: [S, G, F, O, C, P, D], default: S, label: "Taxonomic level", description: "Selects the taxonomic rank at which to re-estimate abundances. Valid options correspond to standard taxonomic ranks. This sets the -l flag in the tool command.", enum_help: {"S": "Re-estimate abundances at the species level.", "G": "Re-estimate abundances at the genus level.", "F": "Re-estimate abundances at the family level.", "O": "Re-estimate abundances at the order level.", "C": "Re-estimate abundances at the class level.", "P": "Re-estimate abundances at the phylum level.", "D": "Re-estimate abundances at the domain level."}}
+  - {id: threshold, type: int, default: 0, min: 0, label: "Minimum reads for re-estimation", description: "Sets the minimum number of reads required at a node before re-estimation is performed for that node. Nodes with fewer reads are skipped. This sets the -t flag in the tool command."}
 resources: {cpu: 1, memory: 4G, runtime: 1h}
 command: |
   est_abundance.py -i {{ inputs.report | q }} -k {{ (dbs.db ~ '/database' ~ params.read_length ~ 'mers.kmer_distrib') | q }}

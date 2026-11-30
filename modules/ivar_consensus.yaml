@@ -11,10 +11,10 @@ outputs:
   - {id: consensus, type: sequences.dna.contigs, path: consensus.fa}
   - {id: quality, type: report.text, path: consensus.qual.txt}
 parameters:
-  - {id: min_depth, type: int, default: 10, min: 1, label: "Minimum depth to call a base (-m)"}
-  - {id: min_frequency, type: float, default: 0.75, min: 0, max: 1, label: "Minimum allele frequency (-t)"}
-  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (-q)"}
-  - {id: sample_name, type: string, default: "", pattern: "[A-Za-z0-9_.-]{0,64}", label: "FASTA header name (empty = sample label)"}
+  - {id: min_depth, type: int, default: 10, min: 1, label: "Minimum depth to call a base (-m)", description: "Sets the minimum read depth required to call a consensus base (-m). Increase this value to ignore low-coverage regions where base calls are unreliable."}
+  - {id: min_frequency, type: float, default: 0.75, min: 0, max: 1, label: "Minimum allele frequency (-t)", description: "Sets the minimum allele frequency threshold (-t) to call a consensus base. Use higher values for strict consensus calls requiring high confidence in the majority base."}
+  - {id: min_quality, type: int, default: 20, min: 0, label: "Minimum base quality (-q)", description: "Sets the minimum base quality score (-q) required to count a base towards the consensus. Increase this to exclude low-quality reads from the analysis."}
+  - {id: sample_name, type: string, default: "", pattern: "[A-Za-z0-9_.-]{0,64}", label: "FASTA header name (empty = sample label)", description: "Specifies the FASTA header name for the output consensus sequence (-i). Leave empty to automatically use the input alignment's sample label."}
 resources: {cpu: 1, memory: 4G, runtime: 1h}
 command: |
   samtools mpileup -aa -A -d 0 -Q 0 {{ inputs.alignment.bam | q }}

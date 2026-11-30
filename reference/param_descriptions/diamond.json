@@ -1,0 +1,37 @@
+{
+ "module": "diamond",
+ "model": "Qwen3.6-35B-A3B",
+ "drafted": "2026-11-29T19:10:00",
+ "sources": [
+  "nf-core diamond__blastp meta.yml",
+  "nf-core diamond__makedb meta.yml",
+  "how BV-BRC services call diamond"
+ ],
+ "notes": [
+  "no usable help for diamond (reference/tools/diamond/help.txt missing or a crash)"
+ ],
+ "parameters": {
+  "sensitivity": {
+   "description": "Trade-off between speed and sensitivity: each mode adds the matching DIAMOND flag (--fast, --mid-sensitive, --sensitive, ...). More sensitive modes find more distant homologs but run slower.",
+   "enum_help": {
+    "fast": "Fastest mode, suitable for large datasets where speed is prioritized over sensitivity.",
+    "default": "Uses DIAMOND's default sensitivity settings when no specific mode flag is provided.",
+    "mid-sensitive": "Moderate sensitivity, balancing speed and detection of distant homologs.",
+    "sensitive": "Sensitive mode (--sensitive), for hits down to about 40% identity.",
+    "more-sensitive": "Higher sensitivity for detecting more distant evolutionary relationships.",
+    "very-sensitive": "Very high sensitivity, slower but detects weaker sequence similarities.",
+    "ultra-sensitive": "Slowest mode, maximizing sensitivity for detecting very distant homologs."
+   },
+   "review": ""
+  },
+  "evalue": {
+   "description": "Sets the maximum expected number of random hits with a score equal to or better than the observed score. It sets the --evalue flag in the DIAMOND command.",
+   "review": ""
+  },
+  "max_target_seqs": {
+   "description": "Limits the number of database sequences reported as hits for each query sequence. It sets the --max-target-seqs flag in the DIAMOND command.",
+   "review": ""
+  }
+ },
+ "edited": "2026-11-29: corrected by hand after review"
+}
